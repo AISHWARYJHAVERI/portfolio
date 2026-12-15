@@ -93,6 +93,12 @@ export const overrides: Record<string, ProjectOverride> = {
     featured: 7,
     extraStack: ["Python", "scikit-learn", "Pandas"],
   },
+  portfolio: {
+    title: "This portfolio",
+    tagline: "Builds itself from GitHub and checks every live project for uptime every 10 minutes.",
+    category: "Full-stack",
+    extraStack: ["SQLite"],
+  },
   PRODIGY_DS_01: {
     title: "Distribution visualisation",
     tagline: "Bar charts and histograms of population data. Prodigy InfoTech internship, task 1.",
