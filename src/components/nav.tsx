@@ -3,6 +3,7 @@ import { profile } from "@/content/profile";
 
 const links: { href: string; label: string; wide?: boolean }[] = [
   { href: "/#work", label: "Work" },
+  { href: "/#experience", label: "Experience", wide: true },
   { href: "/#skills", label: "Skills", wide: true },
   { href: "/#activity", label: "Activity", wide: true },
   { href: "/status", label: "Status" },

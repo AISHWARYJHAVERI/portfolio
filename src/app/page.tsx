@@ -8,6 +8,8 @@ import { ButtonLink, ExternalLink, LanguageBar, StackList, StatusDot, StatusText
 import { ContributionGraph } from "@/components/contribution-graph";
 import { ProjectIndex, type IndexRow } from "@/components/project-index";
 import { ContactLinks } from "@/components/contact-links";
+import { ExperienceSection } from "@/components/experience";
+import { resumeSkills } from "@/content/experience";
 
 export default function Home() {
   return (
@@ -81,6 +83,8 @@ async function HomeContent() {
         <h3 className="mb-4 mt-16 font-display text-xl font-semibold tracking-tight">Every project</h3>
         <ProjectIndex rows={rows} />
       </section>
+
+      <ExperienceSection now={now} />
 
       <SkillsSection projects={projects} />
 
@@ -241,10 +245,12 @@ function SkillsSection({ projects }: { projects: Project[] }) {
   const list = skills(projects);
   const core = list.filter((s) => s.projects.length > 1);
   const also = list.filter((s) => s.projects.length === 1);
+  const known = new Set(list.map((s) => s.name.toLowerCase()));
+  const fromWork = resumeSkills.filter((s) => !known.has(s.toLowerCase()));
   const max = core[0]?.projects.length ?? 1;
   return (
     <section id="skills" aria-labelledby="skills-h" className="pb-24">
-      <SectionHead id="skills-h" title="Skills" note="Counted from the dependencies and languages in each repo" />
+      <SectionHead id="skills-h" title="Skills" note="Counted from each repo’s dependencies and languages, plus my internships" />
       <div className="glass rounded-panel p-3 sm:p-4">
         <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {core.map((s) => (
@@ -271,6 +277,12 @@ function SkillsSection({ projects }: { projects: Project[] }) {
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+        {fromWork.length > 0 && (
+          <div className="px-3 pb-2 pt-5">
+            <h3 className="mb-3 text-[13px] font-medium text-mist">From internships and coursework</h3>
+            <StackList stack={fromWork} />
           </div>
         )}
       </div>
