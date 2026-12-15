@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+@theme {
+  --color-harbor: #0d1b26;
+  --color-harbor-deep: #08131c;
+  --color-ink: #edf2f6;
+  --color-mist: #93a4b3;
+  --color-fog: #5f7181;
+  --color-teal: #1f7a74;
+  --color-cobalt: #2c4f9e;
+  --color-ice: #9fd3ff;
+  --color-signal: #5be0b0;
+  --color-amber: #f2b544;
+  --color-alarm: #ff5d5d;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-panel: 28px;
+  --radius-tile: 18px;
+  --radius-control: 999px;
+}
+
+:root {
+  color-scheme: dark;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --hairline: rgba(255, 255, 255, 0.11);
+  --hairline-soft: rgba(255, 255, 255, 0.06);
+}
+
+html {
+  background: var(--color-harbor-deep);
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(159, 211, 255, 0.3);
+}
+
+/* Apple-style frosted glass. The top edge catches light; the body stays quiet. */
+@utility glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid var(--hairline-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 24px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+@utility glass-nav {
+  background: rgba(10, 22, 32, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--hairline-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 40px -24px rgba(0, 0, 0, 0.8);
+}
+
+@utility glass-thin {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--hairline-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Light fields behind the glass. Slow drift; frozen for reduced motion. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #12293a 0%, transparent 60%),
+    var(--color-harbor-deep);
+}
+.backdrop::before,
+.backdrop::after {
+  content: "";
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.backdrop::before {
+  background: radial-gradient(circle, #1f7a74 0%, transparent 65%);
+  top: -18vmax;
+  left: -12vmax;
+  animation: drift-a 38s ease-in-out infinite alternate;
+}
+.backdrop::after {
+  background: radial-gradient(circle, #2c4f9e 0%, transparent 65%);
+  bottom: -24vmax;
+  right: -16vmax;
+  animation: drift-b 46s ease-in-out infinite alternate;
+}
+.backdrop-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes drift-a {
+  to {
+    transform: translate(18vmax, 10vmax) scale(1.1);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-14vmax, -12vmax) scale(1.05);
+  }
+}
+
+/* The one orchestrated moment: the hero assembles on load. */
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* README rendering */
+.prose-readme {
+  color: #c9d4dd;
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 72ch;
+}
+.prose-readme > * + * {
+  margin-top: 1em;
+}
+.prose-readme h1,
+.prose-readme h2,
+.prose-readme h3 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-top: 2em;
+}
+.prose-readme h1 {
+  font-size: 1.75rem;
+}
+.prose-readme h2 {
+  font-size: 1.4rem;
+}
+.prose-readme h3 {
+  font-size: 1.12rem;
+}
+.prose-readme a {
+  color: var(--color-ice);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(159, 211, 255, 0.35);
+}
+.prose-readme ul,
+.prose-readme ol {
+  padding-left: 1.3em;
+}
+.prose-readme ul {
+  list-style: disc;
+}
+.prose-readme ol {
+  list-style: decimal;
+}
+.prose-readme li + li {
+  margin-top: 0.35em;
+}
+.prose-readme code {
+  font-size: 0.88em;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+}
+.prose-readme pre {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.prose-readme pre code {
+  background: none;
+  padding: 0;
+}
+.prose-readme table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.prose-readme th,
+.prose-readme td {
+  border-bottom: 1px solid var(--hairline-soft);
+  padding: 0.5rem 0.9rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-readme th {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-readme img {
+  border-radius: 14px;
+  max-width: 100%;
+  height: auto;
+}
+.prose-readme hr {
+  border: 0;
+  border-top: 1px solid var(--hairline-soft);
+}
+.prose-readme blockquote {
+  border-left: 2px solid var(--hairline);
+  padding-left: 1em;
+  color: var(--color-mist);
+}
