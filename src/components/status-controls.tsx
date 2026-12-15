@@ -34,11 +34,11 @@ export function SyncButtons() {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <button onClick={() => run("github", "Sync")} disabled={!!busy}
-        className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-harbor transition hover:bg-white disabled:opacity-60">
+        className="rounded-full bg-accent px-4 py-2 text-[14px] font-semibold text-on-accent transition hover:brightness-105 disabled:opacity-60">
         {busy === "github" ? "Syncing…" : "Sync now"}
       </button>
       <button onClick={() => run("sites", "Site check")} disabled={!!busy}
-        className="glass-thin rounded-full px-4 py-2 text-[14px] font-medium text-ink transition hover:bg-white/10 disabled:opacity-60">
+        className="glass-thin rounded-full px-4 py-2 text-[14px] font-medium text-ink transition hover:bg-veil/10 disabled:opacity-60">
         {busy === "sites" ? "Checking…" : "Check sites"}
       </button>
       <p role="status" aria-live="polite" className={`text-[13.5px] ${msg?.tone === "error" ? "font-medium text-alarm" : "text-signal"}`}>
@@ -69,7 +69,7 @@ export function IgnoreButton({ id, ignored }: { id: number; ignored: boolean }) 
   return (
     <span className="flex items-center gap-2">
       <button onClick={toggle} disabled={pending}
-        className="glass-thin rounded-full px-3 py-1.5 text-[13px] font-medium text-ink transition hover:bg-white/10 disabled:opacity-60">
+        className="glass-thin rounded-full px-3 py-1.5 text-[13px] font-medium text-ink transition hover:bg-veil/10 disabled:opacity-60">
         {ignored ? "Stop ignoring" : "Ignore"}
       </button>
       {error && <span className="text-[12.5px] text-alarm">{error}</span>}

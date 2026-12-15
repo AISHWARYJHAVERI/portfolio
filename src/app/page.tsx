@@ -51,7 +51,7 @@ async function HomeContent() {
               <span key={part} className="block">{part}</span>
             ))}
           </h1>
-          <p className="rise mt-6 font-display text-[clamp(1.25rem,2.4vw,1.6rem)] font-medium tracking-[-0.01em] text-ice" style={{ "--i": 1 } as React.CSSProperties}>
+          <p className="rise mt-6 font-display text-[clamp(1.25rem,2.4vw,1.6rem)] font-medium tracking-[-0.01em] text-accent-text" style={{ "--i": 1 } as React.CSSProperties}>
             {profile.title}
           </p>
           <p className="rise mt-5 max-w-[54ch] text-[17px] leading-relaxed text-mist" style={{ "--i": 2 } as React.CSSProperties}>
@@ -94,7 +94,7 @@ async function HomeContent() {
         </div>
       </section>
 
-      <section id="contact" aria-labelledby="contact-h" className="glass rounded-panel px-6 py-12 sm:px-12 sm:py-16">
+      <section id="contact" aria-labelledby="contact-h" className="glass surface-olive rounded-panel px-6 py-12 sm:px-12 sm:py-16">
         <h2 id="contact-h" className="max-w-[18ch] font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">
           Have something that should be live by next month?
         </h2>
@@ -122,7 +122,7 @@ function LivePanel({ live, checkedAt, totalCommits, projectCount, now }: { live:
   const up = live.filter((p) => p.status.state === "up").length;
   const allUp = up === live.length;
   return (
-    <aside className="rise glass rounded-panel p-2" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby="live-h">
+    <aside className="rise glass surface-olive rounded-panel p-2" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby="live-h">
       <div className="flex items-center justify-between px-4 pb-3 pt-4">
         <h2 id="live-h" className="font-display text-[17px] font-semibold tracking-tight">Live right now</h2>
         <Link href="/status" className={`tabular rounded-full px-2.5 py-1 text-[12.5px] font-medium ${allUp ? "bg-signal/12 text-signal" : "bg-alarm/15 text-alarm"}`}>
@@ -132,7 +132,7 @@ function LivePanel({ live, checkedAt, totalCommits, projectCount, now }: { live:
       <ul className="grid gap-1">
         {live.map((p) => (
           <li key={p.slug}>
-            <Link href={`/projects/${p.slug}`} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-white/6">
+            <Link href={`/projects/${p.slug}`} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-veil/6">
               <StatusDot state={p.status.state} />
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-medium text-ink">{p.title}</span>
@@ -145,7 +145,7 @@ function LivePanel({ live, checkedAt, totalCommits, projectCount, now }: { live:
           </li>
         ))}
       </ul>
-      <p className="tabular border-t border-white/6 px-4 pb-3 pt-3.5 text-[12.5px] text-fog">
+      <p className="tabular border-t border-veil/6 px-4 pb-3 pt-3.5 text-[12.5px] text-fog">
         {projectCount} projects, {totalCommits.toLocaleString("en-IN")} commits. Checked {timeAgo(checkedAt, now)}.
       </p>
     </aside>
@@ -163,17 +163,17 @@ function ProjectMeta({ p, now }: { p: Project; now: number }) {
 
 function FeaturedLarge({ p, now }: { p: Project; now: number }) {
   return (
-    <article className="glass grid overflow-hidden rounded-panel lg:grid-cols-[1.1fr_1fr]">
+    <article className="glass surface-olive grid overflow-hidden rounded-panel lg:grid-cols-[1.1fr_1fr]">
       <div className="p-7 sm:p-10">
-        <p className="text-[13px] font-medium text-ice">{p.category}</p>
+        <p className="text-[13px] font-medium text-accent-text">{p.category}</p>
         <h3 className="mt-2 font-display text-[clamp(2rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.03em]">
-          <Link href={`/projects/${p.slug}`} className="hover:text-white">{p.title}</Link>
+          <Link href={`/projects/${p.slug}`} className="hover:text-accent-text">{p.title}</Link>
         </h3>
-        <p className="mt-4 max-w-[44ch] text-[17px] leading-relaxed text-[#c9d4dd]">{p.tagline}</p>
+        <p className="mt-4 max-w-[44ch] text-[17px] leading-relaxed text-body">{p.tagline}</p>
         {p.highlights.length > 0 && (
           <ul className="mt-6 grid gap-2.5 text-[15px] text-mist">
             {p.highlights.map((h) => (
-              <li key={h} className="flex gap-3"><span className="mt-[9px] h-px w-3 shrink-0 bg-ice/60" />{h}</li>
+              <li key={h} className="flex gap-3"><span className="mt-[9px] h-px w-3 shrink-0 bg-accent-text/60" />{h}</li>
             ))}
           </ul>
         )}
@@ -182,10 +182,10 @@ function FeaturedLarge({ p, now }: { p: Project; now: number }) {
           {p.liveUrl && <ButtonLink href={p.liveUrl}>Open live site</ButtonLink>}
         </div>
       </div>
-      <div className="flex flex-col justify-between gap-8 border-t border-white/6 bg-black/15 p-7 sm:p-10 lg:border-l lg:border-t-0">
+      <div className="flex flex-col justify-between gap-8 border-t border-veil/6 bg-shade/15 p-7 sm:p-10 lg:border-l lg:border-t-0">
         {p.liveUrl && (
           <div className="glass-thin rounded-tile p-4">
-            <div className="flex items-center gap-2.5 rounded-full bg-black/25 px-3.5 py-2 text-[13px]">
+            <div className="flex items-center gap-2.5 rounded-full bg-shade/25 px-3.5 py-2 text-[13px]">
               <StatusDot state={p.status.state} />
               <span className="truncate text-mist">{hostOf(p.liveUrl)}</span>
             </div>
@@ -209,7 +209,7 @@ function FeaturedCard({ p, now, compact = false }: { p: Project; now: number; co
   return (
     <article className={`glass group relative flex flex-col rounded-panel ${compact ? "p-6" : "p-7 sm:p-8"}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-medium text-ice">{p.category}</p>
+        <p className="text-[13px] font-medium text-accent-text">{p.category}</p>
         {p.liveUrl && (
           <span className="flex items-center gap-2 text-[12.5px] text-mist">
             <StatusDot state={p.status.state} />
@@ -224,7 +224,7 @@ function FeaturedCard({ p, now, compact = false }: { p: Project; now: number; co
       {!compact && p.highlights.length > 0 && (
         <ul className="mt-5 grid gap-2 text-[14.5px] text-mist">
           {p.highlights.slice(0, 3).map((h) => (
-            <li key={h} className="flex gap-3"><span className="mt-[9px] h-px w-3 shrink-0 bg-ice/60" />{h}</li>
+            <li key={h} className="flex gap-3"><span className="mt-[9px] h-px w-3 shrink-0 bg-accent-text/60" />{h}</li>
           ))}
         </ul>
       )}
@@ -248,11 +248,11 @@ function SkillsSection({ projects }: { projects: Project[] }) {
       <div className="glass rounded-panel p-3 sm:p-4">
         <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {core.map((s) => (
-            <li key={s.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-b border-white/5 px-3 py-3">
+            <li key={s.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-b border-veil/5 px-3 py-3">
               <span className="text-[15px] font-medium text-ink">{s.name}</span>
               <span className="tabular text-[12.5px] text-fog">{s.projects.length} projects</span>
-              <span className="col-span-2 h-[3px] overflow-hidden rounded-full bg-white/5">
-                <span className="block h-full rounded-full bg-ice/70" style={{ width: `${(s.projects.length / max) * 100}%` }} />
+              <span className="col-span-2 h-[3px] overflow-hidden rounded-full bg-veil/5">
+                <span className="block h-full rounded-full bg-accent-text/70" style={{ width: `${(s.projects.length / max) * 100}%` }} />
               </span>
               <span className="col-span-2 truncate text-[12.5px] text-fog">{s.projects.map((p) => p.title).join(", ")}</span>
             </li>
@@ -265,7 +265,7 @@ function SkillsSection({ projects }: { projects: Project[] }) {
               {also.map((s) => (
                 <li key={s.name}>
                   <Link href={`/projects/${s.projects[0].slug}`} title={s.projects[0].title}
-                    className="glass-thin block rounded-full px-2.5 py-1 text-[12.5px] text-[#c9d4dd] transition-colors hover:bg-white/10">
+                    className="glass-thin block rounded-full px-2.5 py-1 text-[12.5px] text-body transition-colors hover:bg-veil/10">
                     {s.name}
                   </Link>
                 </li>
@@ -287,7 +287,7 @@ function RecentCommits({ projects, now }: { projects: Project[]; now: number }) 
         {commits.map((c) => (
           <li key={c.sha} className="grid gap-0.5">
             {c.url ? (
-              <ExternalLink href={c.url} className="line-clamp-2 text-[14.5px] text-ink hover:text-white">{c.message}</ExternalLink>
+              <ExternalLink href={c.url} className="line-clamp-2 text-[14.5px] text-ink hover:text-accent-text">{c.message}</ExternalLink>
             ) : (
               <span className="line-clamp-2 text-[14.5px] text-ink">{c.message}</span>
             )}
@@ -306,8 +306,8 @@ function EmptyState() {
     <section className="glass mx-auto mt-24 max-w-xl rounded-panel p-10">
       <h1 className="font-display text-3xl font-bold tracking-tight">No projects synced yet</h1>
       <p className="mt-3 text-mist">
-        The database is empty. Run <code className="rounded bg-white/10 px-1.5 py-0.5">npm run sync</code> in a terminal, or open the{" "}
-        <Link href="/status" className="text-ice underline underline-offset-4">status page</Link> and press Sync now.
+        The database is empty. Run <code className="rounded bg-veil/10 px-1.5 py-0.5">npm run sync</code> in a terminal, or open the{" "}
+        <Link href="/status" className="text-accent-text underline underline-offset-4">status page</Link> and press Sync now.
       </p>
     </section>
   );
@@ -317,9 +317,9 @@ function HomeSkeleton() {
   return (
     <div className="grid gap-10 pt-24 lg:grid-cols-[1.25fr_1fr]" aria-busy>
       <div className="grid gap-5">
-        <div className="h-40 w-3/4 rounded-3xl bg-white/5" />
-        <div className="h-6 w-1/2 rounded-full bg-white/5" />
-        <div className="h-20 w-full rounded-2xl bg-white/5" />
+        <div className="h-40 w-3/4 rounded-3xl bg-veil/5" />
+        <div className="h-6 w-1/2 rounded-full bg-veil/5" />
+        <div className="h-20 w-full rounded-2xl bg-veil/5" />
       </div>
       <div className="glass h-80 rounded-panel" />
     </div>

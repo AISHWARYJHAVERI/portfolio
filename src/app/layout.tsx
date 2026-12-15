@@ -12,18 +12,20 @@ export const metadata: Metadata = {
   description: profile.intro,
 };
 
-export const viewport: Viewport = { themeColor: "#08131c" };
+const THEME_COLOR = { desert: "#e9d2b0", harbor: "#08131c" } as const;
+
+export const viewport: Viewport = { themeColor: THEME_COLOR[profile.theme] };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" data-theme={profile.theme} className={`${display.variable} ${body.variable}`}>
       <body className="min-h-dvh">
         <div className="backdrop" aria-hidden>
           <div className="backdrop-grain" />
         </div>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-harbor"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
         >
           Skip to content
         </a>

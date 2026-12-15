@@ -31,9 +31,12 @@ While the server runs, GitHub re-syncs every 6 hours and sites are checked every
 | --- | --- |
 | Name, title, intro, email, LinkedIn, resume | `src/content/profile.ts` |
 | Project titles, taglines, categories, featured order, highlights, hidden repos | `src/content/projects.ts` |
-| Colours, glass effect, type | `src/app/globals.css` |
+| Theme (`"desert"` or `"harbor"`) | `theme` in `src/content/profile.ts` |
+| Theme colours, glass effect, type | `src/app/globals.css` |
 
-Leave a contact field empty and its button is hidden. To add a resume, put `resume.pdf` in `public/` and set `resume: "/resume.pdf"`.
+Two themes are built in. **desert** (the default) uses desert sand for about 60% of the page, olive drab for about 30% (the nav, the live panel, the lead project, the contact block) and signal yellow for about 10% (buttons, highlights). **harbor** is the original dark slate theme, kept as a fallback. Change `theme` in `profile.ts` to switch.
+
+Leave a contact field empty and its button is hidden. The resume button appears only when `public/resume.pdf` exists. That file is git-ignored, so it isn't published with the code.
 
 ## Scripts
 

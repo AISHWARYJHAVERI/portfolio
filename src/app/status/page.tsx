@@ -22,12 +22,12 @@ export default function StatusPage() {
 
 const PRIORITY_STYLE = {
   high: {
-    badge: "bg-alarm text-harbor-deep",
-    row: "border-alarm/70 bg-[linear-gradient(90deg,rgba(255,93,93,0.16),rgba(255,93,93,0.04))] shadow-[0_0_0_1px_rgba(255,93,93,0.25),0_20px_50px_-25px_rgba(255,93,93,0.5)] border-l-4",
+    badge: "bg-alarm text-on-status",
+    row: "issue-high border-l-4",
     label: "High",
   },
-  medium: { badge: "bg-amber/90 text-harbor-deep", row: "border-amber/45 bg-amber/[0.06]", label: "Medium" },
-  low: { badge: "bg-white/12 text-mist", row: "border-white/8 bg-white/[0.04]", label: "Low" },
+  medium: { badge: "bg-amber/90 text-on-status", row: "border-amber/45 bg-amber/[0.06]", label: "Medium" },
+  low: { badge: "bg-veil/12 text-mist", row: "border-veil/8 bg-veil/[0.04]", label: "Low" },
 } as const;
 
 async function StatusContent() {
@@ -65,9 +65,9 @@ async function StatusContent() {
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="issues-h" className="font-display text-2xl font-semibold tracking-tight">Issues</h2>
           <p className="tabular flex gap-2 text-[13px]">
-            <span className={`rounded-full px-2.5 py-1 ${counts.high ? "bg-alarm font-semibold text-harbor-deep" : "bg-white/8 text-mist"}`}>{counts.high} high</span>
-            <span className={`rounded-full px-2.5 py-1 ${counts.medium ? "bg-amber/90 font-semibold text-harbor-deep" : "bg-white/8 text-mist"}`}>{counts.medium} medium</span>
-            <span className="rounded-full bg-white/8 px-2.5 py-1 text-mist">{counts.low} low</span>
+            <span className={`rounded-full px-2.5 py-1 ${counts.high ? "bg-alarm font-semibold text-on-status" : "bg-veil/8 text-mist"}`}>{counts.high} high</span>
+            <span className={`rounded-full px-2.5 py-1 ${counts.medium ? "bg-amber/90 font-semibold text-on-status" : "bg-veil/8 text-mist"}`}>{counts.medium} medium</span>
+            <span className="rounded-full bg-veil/8 px-2.5 py-1 text-mist">{counts.low} low</span>
           </p>
         </div>
         {open.length === 0 ? (
@@ -96,7 +96,7 @@ async function StatusContent() {
             <li key={p.slug} className={`glass rounded-panel p-6 ${p.status.state === "down" ? "ring-1 ring-alarm/60" : ""}`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <Link href={`/projects/${p.slug}`} className="font-display text-xl font-semibold tracking-tight hover:text-white">{p.title}</Link>
+                  <Link href={`/projects/${p.slug}`} className="font-display text-xl font-semibold tracking-tight hover:text-accent-text">{p.title}</Link>
                   <ExternalLink href={p.liveUrl!} className="mt-0.5 flex items-center gap-2 truncate text-[13.5px] text-mist hover:text-ink">
                     <StatusDot state={p.status.state} /> {hostOf(p.liveUrl!)}
                   </ExternalLink>
@@ -120,18 +120,18 @@ function IssueRow({ issue: i, local, now }: { issue: Issue; local: boolean; now:
   const s = PRIORITY_STYLE[i.priority];
   const important = i.priority === "high" && !i.ignored;
   return (
-    <li className={`rounded-tile border p-5 backdrop-blur-2xl ${i.ignored ? "border-white/5 bg-white/[0.03] opacity-60" : s.row}`}>
+    <li className={`rounded-tile border p-5 backdrop-blur-2xl ${i.ignored ? "border-veil/5 bg-veil/[0.03] opacity-60" : s.row}`}>
       <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
         <span className={`rounded-full px-2.5 py-0.5 font-semibold ${s.badge}`}>{s.label} priority</span>
-        <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-mist">{CATEGORY_LABEL[i.category]}</span>
+        <span className="rounded-full bg-veil/8 px-2.5 py-0.5 text-mist">{CATEGORY_LABEL[i.category]}</span>
         {important && <span className="flex items-center gap-1.5 font-semibold text-alarm"><span className="relative size-1.5 rounded-full bg-alarm pulse" />Important: unresolved</span>}
         {i.ignored === 1 && <span className="text-fog">Ignored</span>}
         <span className="ml-auto text-fog">First seen {timeAgo(i.first_seen, now)}</span>
       </div>
       <p className={`mt-3 text-[16px] ${important ? "font-semibold text-ink" : "font-medium text-ink"}`}>{i.title}</p>
       {i.detail && <p className="mt-1 text-[14px] text-mist">{i.detail}</p>}
-      <div className="mt-4 grid gap-1.5 rounded-xl bg-black/20 p-4 text-[14px]">
-        <p><span className="font-semibold text-ink">How to fix: </span><span className="text-[#c9d4dd]">{i.fix}</span></p>
+      <div className="mt-4 grid gap-1.5 rounded-xl bg-shade/20 p-4 text-[14px]">
+        <p><span className="font-semibold text-ink">How to fix: </span><span className="text-body">{i.fix}</span></p>
         <p className="text-fog">{PRIORITY_GUIDANCE[i.priority]}</p>
       </div>
       {local && <div className="mt-4"><IgnoreButton id={i.id} ignored={i.ignored === 1} /></div>}

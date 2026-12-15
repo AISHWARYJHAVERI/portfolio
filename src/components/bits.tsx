@@ -31,7 +31,7 @@ export function StatusText({ status }: { status: SiteStatus }) {
 export function LanguageBar({ languages, height = 6 }: { languages: Project["languages"]; height?: number }) {
   if (!languages.length) return null;
   return (
-    <div className="flex w-full overflow-hidden rounded-full bg-white/5" style={{ height }} role="img"
+    <div className="flex w-full overflow-hidden rounded-full bg-veil/5" style={{ height }} role="img"
       aria-label={languages.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}>
       {languages.map((l) => (
         <span key={l.name} style={{ width: `${l.share * 100}%`, background: LANG_COLOR[l.name] ?? "#8a99a8" }} />
@@ -59,7 +59,7 @@ export function StackList({ stack, limit }: { stack: string[]; limit?: number })
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((s) => (
-        <li key={s} className="glass-thin rounded-full px-2.5 py-1 text-[12.5px] text-[#c9d4dd]">
+        <li key={s} className="glass-thin rounded-full px-2.5 py-1 text-[12.5px] text-body">
           {s}
         </li>
       ))}
@@ -80,8 +80,8 @@ export function LatencySpark({ points, width = 220, height = 36 }: { points: { m
         const h = p.ok && p.ms !== null ? Math.max(2, (p.ms / max) * height) : height;
         return (
           <rect key={i} x={i * bw + 0.5} y={height - h} width={Math.max(1, bw - 1.5)} height={h} rx={1}
-            fill={p.ok ? "rgba(91,224,176,0.55)" : "#ff5d5d"}>
-            <title>{p.ok ? `${p.ms} ms` : "Failed"} at {new Date(p.at).toLocaleString("en-GB")}</title>
+            style={{ fill: p.ok ? "color-mix(in srgb, var(--signal) 60%, transparent)" : "var(--alarm)" }}>
+            <title>{`${p.ok ? `${p.ms} ms` : "Failed"} at ${new Date(p.at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata" })}`}</title>
           </rect>
         );
       })}
@@ -99,8 +99,8 @@ export function ExternalLink({ href, children, className = "" }: { href: string;
 
 export function ButtonLink({ href, children, primary = false, external = true }: { href: string; children: React.ReactNode; primary?: boolean; external?: boolean }) {
   const cls = primary
-    ? "rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-harbor transition hover:bg-white"
-    : "glass-thin rounded-full px-4 py-2 text-[14px] font-medium text-ink transition hover:bg-white/10";
+    ? "rounded-full bg-accent px-4 py-2 text-[14px] font-semibold text-on-accent transition hover:brightness-105"
+    : "glass-thin rounded-full px-4 py-2 text-[14px] font-medium text-ink transition hover:bg-veil/10";
   return external ? (
     <ExternalLink href={href} className={cls}>{children}</ExternalLink>
   ) : (

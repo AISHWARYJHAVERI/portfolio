@@ -1,17 +1,29 @@
 @import "tailwindcss";
 
-@theme {
-  --color-harbor: #0d1b26;
-  --color-harbor-deep: #08131c;
-  --color-ink: #edf2f6;
-  --color-mist: #93a4b3;
-  --color-fog: #5f7181;
-  --color-teal: #1f7a74;
-  --color-cobalt: #2c4f9e;
-  --color-ice: #9fd3ff;
-  --color-signal: #5be0b0;
-  --color-amber: #f2b544;
-  --color-alarm: #ff5d5d;
+/*
+ * Colours are theme variables. Utilities reference them directly (`inline`),
+ * so a panel can re-scope them: `.surface-olive` turns everything inside it
+ * into light-on-olive without touching the components.
+ *
+ * Themes: data-theme="desert" (sand 60 / olive drab 30 / signal yellow 10)
+ *         data-theme="harbor" (the original dark slate, kept as a fallback)
+ * Pick one in src/content/profile.ts.
+ */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-mist: var(--mist);
+  --color-fog: var(--fog);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-surface: var(--surface);
+  --color-veil: var(--veil);
+  --color-shade: var(--shade);
+  --color-signal: var(--signal);
+  --color-amber: var(--amber);
+  --color-alarm: var(--alarm);
+  --color-on-status: var(--on-status);
 
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
@@ -21,22 +33,111 @@
   --radius-control: 999px;
 }
 
-:root {
+/* ---------- Desert: sand 60%, olive drab 30%, signal yellow 10% ---------- */
+[data-theme="desert"] {
+  color-scheme: light;
+  --page: #e9d2b0; /* desert sand */
+  --sand-light: #f4e6cf;
+  --sand-deep: #d6b88c;
+  --olive: #5c6430; /* olive drab */
+  --olive-deep: #3e4420;
+  --yellow: #f5b301; /* signal yellow */
+
+  --ink: #2b2e16;
+  --body: #42452a;
+  --mist: #4f5233;
+  --fog: #6b6546;
+  --accent: var(--yellow);
+  --on-accent: #2b2e16;
+  --accent-text: var(--olive);
+  --surface: var(--sand-light);
+  --veil: #3e4420;
+  --shade: #3e4420;
+  --signal: #2e7a3a;
+  --amber: #a35e00;
+  --alarm: #b3261e;
+  --on-status: #ffffff;
+  --heat: #4c5a1f;
+  --selection: rgba(245, 179, 1, 0.45);
+
+  --glass-top: rgba(255, 250, 240, 0.62);
+  --glass-bottom: rgba(255, 246, 230, 0.38);
+  --glass-border: rgba(62, 68, 32, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 24px 60px -32px rgba(62, 68, 32, 0.45);
+  --nav-bg: rgba(84, 92, 42, 0.97);
+  --field-a: #8a9150;
+  --field-b: #c99d5f;
+  --field-c: rgba(245, 179, 1, 0.35);
+  --grain-blend: multiply;
+  --grain-opacity: 0.1;
+}
+
+/* Olive drab panels inside the desert theme. */
+[data-theme="desert"] .surface-olive {
+  --ink: #f8eedb;
+  --body: #ece0c6;
+  --mist: #dacfb0;
+  --fog: #c3b791;
+  --accent-text: var(--yellow);
+  --surface: #4f5729;
+  --veil: #f8eedb;
+  --shade: #1f220f;
+  --signal: #b4e8a4;
+  --amber: #ffcf66;
+  --alarm: #ff9d93;
+  --on-status: #2b2e16;
+  --heat: #f5b301;
+  --glass-top: rgba(98, 108, 52, 0.94);
+  --glass-bottom: rgba(80, 88, 40, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 30px 70px -32px rgba(43, 46, 22, 0.7);
+  color: var(--ink);
+}
+
+/* ---------- Harbor: the original dark slate theme (fallback) ---------- */
+[data-theme="harbor"] {
   color-scheme: dark;
-  --glass: rgba(255, 255, 255, 0.055);
-  --glass-strong: rgba(255, 255, 255, 0.09);
-  --hairline: rgba(255, 255, 255, 0.11);
-  --hairline-soft: rgba(255, 255, 255, 0.06);
+  --page: #08131c;
+  --ink: #edf2f6;
+  --body: #c9d4dd;
+  --mist: #93a4b3;
+  --fog: #5f7181;
+  --accent: #edf2f6;
+  --on-accent: #0d1b26;
+  --accent-text: #9fd3ff;
+  --surface: #0d1b26;
+  --veil: #ffffff;
+  --shade: #000000;
+  --signal: #5be0b0;
+  --amber: #f2b544;
+  --alarm: #ff5d5d;
+  --on-status: #08131c;
+  --heat: #5be0b0;
+  --selection: rgba(159, 211, 255, 0.3);
+
+  --glass-top: rgba(255, 255, 255, 0.085);
+  --glass-bottom: rgba(255, 255, 255, 0.035);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+  --nav-bg: rgba(10, 22, 32, 0.72);
+  --field-a: #1f7a74;
+  --field-b: #2c4f9e;
+  --field-c: transparent;
+  --grain-blend: overlay;
+  --grain-opacity: 0.07;
 }
 
 html {
-  background: var(--color-harbor-deep);
+  background: var(--page);
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
 }
 
 body {
-  color: var(--color-ink);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
@@ -44,52 +145,60 @@ body {
 }
 
 ::selection {
-  background: rgba(159, 211, 255, 0.3);
+  background: var(--selection);
 }
 
 /* Apple-style frosted glass. The top edge catches light; the body stays quiet. */
 @utility glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
   backdrop-filter: blur(28px) saturate(170%);
   -webkit-backdrop-filter: blur(28px) saturate(170%);
-  border: 1px solid var(--hairline-soft);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 24px 60px -30px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
 }
 
 @utility glass-nav {
-  background: rgba(10, 22, 32, 0.72);
+  background: var(--nav-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--hairline-soft);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 18px 40px -24px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 var(--glass-highlight),
+    0 18px 40px -24px rgba(0, 0, 0, 0.5);
 }
 
 @utility glass-thin {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--veil) 6%, transparent);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid var(--hairline-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--veil) 10%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+/* High-priority unresolved issues: red edge, red wash, red glow. */
+.issue-high {
+  border-color: color-mix(in srgb, var(--alarm) 75%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--alarm) 16%, transparent), color-mix(in srgb, var(--alarm) 4%, transparent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--alarm) 25%, transparent),
+    0 20px 50px -25px color-mix(in srgb, var(--alarm) 55%, transparent);
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Light fields behind the glass. Slow drift; frozen for reduced motion. */
+/* Soft colour fields behind the glass. Slow drift; frozen for reduced motion. */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   background:
-    radial-gradient(120% 80% at 50% -10%, #12293a 0%, transparent 60%),
-    var(--color-harbor-deep);
+    radial-gradient(40vmax 30vmax at 78% 18%, var(--field-c) 0%, transparent 70%),
+    var(--page);
 }
 .backdrop::before,
 .backdrop::after {
@@ -103,13 +212,13 @@ body {
   will-change: transform;
 }
 .backdrop::before {
-  background: radial-gradient(circle, #1f7a74 0%, transparent 65%);
+  background: radial-gradient(circle, var(--field-a) 0%, transparent 65%);
   top: -18vmax;
   left: -12vmax;
   animation: drift-a 38s ease-in-out infinite alternate;
 }
 .backdrop::after {
-  background: radial-gradient(circle, #2c4f9e 0%, transparent 65%);
+  background: radial-gradient(circle, var(--field-b) 0%, transparent 65%);
   bottom: -24vmax;
   right: -16vmax;
   animation: drift-b 46s ease-in-out infinite alternate;
@@ -117,8 +226,8 @@ body {
 .backdrop-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 @keyframes drift-a {
@@ -178,14 +287,14 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ice);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
   border-radius: 10px;
 }
 
 /* README rendering */
 .prose-readme {
-  color: #c9d4dd;
+  color: var(--body);
   font-size: 1rem;
   line-height: 1.7;
   max-width: 72ch;
@@ -197,7 +306,7 @@ body {
 .prose-readme h2,
 .prose-readme h3 {
   font-family: var(--font-display);
-  color: var(--color-ink);
+  color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin-top: 2em;
@@ -212,10 +321,10 @@ body {
   font-size: 1.12rem;
 }
 .prose-readme a {
-  color: var(--color-ice);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(159, 211, 255, 0.35);
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
 }
 .prose-readme ul,
 .prose-readme ol {
@@ -232,13 +341,13 @@ body {
 }
 .prose-readme code {
   font-size: 0.88em;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--veil) 8%, transparent);
   padding: 0.15em 0.4em;
   border-radius: 6px;
 }
 .prose-readme pre {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--hairline-soft);
+  background: color-mix(in srgb, var(--shade) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--veil) 10%, transparent);
   border-radius: 14px;
   padding: 1rem 1.2rem;
   overflow-x: auto;
@@ -257,13 +366,13 @@ body {
 }
 .prose-readme th,
 .prose-readme td {
-  border-bottom: 1px solid var(--hairline-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--veil) 10%, transparent);
   padding: 0.5rem 0.9rem 0.5rem 0;
   text-align: left;
   vertical-align: top;
 }
 .prose-readme th {
-  color: var(--color-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 .prose-readme img {
@@ -273,10 +382,10 @@ body {
 }
 .prose-readme hr {
   border: 0;
-  border-top: 1px solid var(--hairline-soft);
+  border-top: 1px solid color-mix(in srgb, var(--veil) 10%, transparent);
 }
 .prose-readme blockquote {
-  border-left: 2px solid var(--hairline);
+  border-left: 2px solid color-mix(in srgb, var(--veil) 18%, transparent);
   padding-left: 1em;
-  color: var(--color-mist);
+  color: var(--mist);
 }

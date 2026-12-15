@@ -42,7 +42,7 @@ export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
   return (
     <div className="glass rounded-panel p-2">
       <div className="flex flex-wrap items-center justify-between gap-3 p-2">
-        <div role="tablist" aria-label="Filter projects" className="flex flex-wrap gap-1 rounded-full bg-black/20 p-1">
+        <div role="tablist" aria-label="Filter projects" className="flex flex-wrap gap-1 rounded-full bg-shade/20 p-1">
           {FILTERS.map((f) => (
             <button
               key={f}
@@ -50,7 +50,7 @@ export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
               className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition ${
-                filter === f ? "bg-white/14 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]" : "text-mist hover:text-ink"
+                filter === f ? "bg-veil/14 text-ink shadow-[inset_0_1px_0_var(--glass-highlight)]" : "text-mist hover:text-ink"
               }`}
             >
               {f} <span className="tabular text-fog">{count(f)}</span>
@@ -62,7 +62,7 @@ export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as "featured" | "recent")}
-            className="rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-ink"
+            className="rounded-full border border-veil/10 bg-shade/30 px-3 py-1.5 text-ink"
           >
             <option value="featured">Featured first</option>
             <option value="recent">Recently updated</option>
@@ -75,7 +75,7 @@ export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
           <li key={r.slug}>
             <Link
               href={`/projects/${r.slug}`}
-              className="grid grid-cols-1 gap-x-6 gap-y-1 rounded-[20px] px-4 py-4 transition-colors hover:bg-white/6 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_9rem_7rem] sm:items-center"
+              className="grid grid-cols-1 gap-x-6 gap-y-1 rounded-[20px] px-4 py-4 transition-colors hover:bg-veil/6 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_9rem_7rem] sm:items-center"
             >
               <span className="font-display text-[17px] font-semibold tracking-tight text-ink">
                 {r.title}

@@ -44,3 +44,6 @@ next-env.d.ts
 /data/
 !.env.example
 .claude/
+
+# resume stays local until you choose to publish it
+/public/resume.pdf

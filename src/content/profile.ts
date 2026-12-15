@@ -2,7 +2,11 @@
  * Your personal details. This is the only file you need to edit by hand.
  * Leave a contact field empty ("") and its button is hidden.
  */
+export type Theme = "desert" | "harbor";
+
 export const profile = {
+  /** "desert": sand, olive drab and signal yellow. "harbor": the original dark slate, kept as a fallback. */
+  theme: "desert" as Theme,
   name: "Aishwary Jhaveri",
   title: "AI-First Full-Stack & ML Developer",
   githubUser: "AISHWARYJHAVERI",
@@ -11,9 +15,9 @@ export const profile = {
   location: "India",
   contact: {
     email: "aishwaryzaveri@gmail.com",
-    linkedin: "", // e.g. "https://www.linkedin.com/in/your-handle"
+    linkedin: "https://www.linkedin.com/in/aishwary-jhaveri/",
     github: "https://github.com/AISHWARYJHAVERI",
-    // Put your resume at public/resume.pdf, then set this to "/resume.pdf".
-    resume: "",
+    // Shown only when the file exists in public/.
+    resume: "/resume.pdf",
   },
 };
