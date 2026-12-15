@@ -66,6 +66,7 @@
   --glass-highlight: rgba(255, 255, 255, 0.75);
   --glass-shadow: 0 24px 60px -32px rgba(62, 68, 32, 0.45);
   --nav-bg: rgba(84, 92, 42, 0.97);
+  --menu-bg: rgb(84, 92, 42);
   --field-a: #8a9150;
   --field-b: #c99d5f;
   --field-c: rgba(245, 179, 1, 0.35);
@@ -123,6 +124,7 @@
   --glass-highlight: rgba(255, 255, 255, 0.14);
   --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
   --nav-bg: rgba(10, 22, 32, 0.72);
+  --menu-bg: rgba(12, 25, 36, 0.97);
   --field-a: #1f7a74;
   --field-b: #2c4f9e;
   --field-c: transparent;
@@ -167,6 +169,17 @@ body {
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
     0 18px 40px -24px rgba(0, 0, 0, 0.5);
+}
+
+/* The open menu: solid enough that page text never shows through what you read. */
+@utility glass-menu {
+  background: var(--menu-bg);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 28px 60px -20px rgba(0, 0, 0, 0.45);
 }
 
 @utility glass-thin {
