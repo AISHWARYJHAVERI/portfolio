@@ -10,7 +10,7 @@ export const profile = {
     "I build web and mobile products that put AI to work: photo-to-price shopping, factory QC on tablets, event CRMs and QR workflows. Every one ships to a real URL, and this page checks that each of them is still up.",
   location: "India",
   contact: {
-    email: "", // e.g. "you@example.com"
+    email: "aishwaryzaveri@gmail.com",
     linkedin: "", // e.g. "https://www.linkedin.com/in/your-handle"
     github: "https://github.com/AISHWARYJHAVERI",
     // Put your resume at public/resume.pdf, then set this to "/resume.pdf".
