@@ -37,7 +37,17 @@ function client(token: string | null) {
 
   async function request(pathOrUrl: string, init?: RequestInit): Promise<Response> {
     const url = pathOrUrl.startsWith("http") ? pathOrUrl : `${API}${pathOrUrl}`;
-    const res = await fetch(url, { ...init, headers: { ...headers, ...init?.headers }, signal: AbortSignal.timeout(20_000) });
+    // Retry dropped connections and GitHub 5xx responses: 3 attempts, 0.5s then 1.5s apart.
+    let res: Response | null = null;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await fetch(url, { ...init, headers: { ...headers, ...init?.headers }, signal: AbortSignal.timeout(20_000) });
+        if (res.status < 500 || attempt === 2) break;
+      } catch (err) {
+        if (attempt === 2) throw new GitHubError(`Network error reaching GitHub: ${(err as Error).message}`, 0);
+      }
+      await new Promise((r) => setTimeout(r, 500 * 3 ** attempt));
+    }
     if (res.status === 403 || res.status === 429) {
       if (res.headers.get("x-ratelimit-remaining") === "0" || res.status === 429) {
         throw new GitHubError("GitHub rate limit reached", res.status, true);
