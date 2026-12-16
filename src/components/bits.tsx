@@ -1,4 +1,5 @@
-import type { Project, SiteStatus } from "@/lib/projects";
+import type { Project, SiteStatus } from "@/shared/types";
+import { Link } from "react-router";
 import { LANG_COLOR, pct } from "@/lib/format";
 
 const STATE_STYLE = {
@@ -101,9 +102,7 @@ export function ButtonLink({ href, children, primary = false, external = true }:
   const cls = primary
     ? "rounded-full bg-accent px-4 py-2 text-[14px] font-semibold text-on-accent transition hover:brightness-105"
     : "glass-thin rounded-full px-4 py-2 text-[14px] font-medium text-ink transition hover:bg-veil/10";
-  return external ? (
-    <ExternalLink href={href} className={cls}>{children}</ExternalLink>
-  ) : (
-    <a href={href} className={cls}>{children}</a>
-  );
+  if (external) return <ExternalLink href={href} className={cls}>{children}</ExternalLink>;
+  // Paths inside the app navigate without reloading; #section links stay plain anchors.
+  return href.startsWith("/") ? <Link to={href} className={cls}>{children}</Link> : <a href={href} className={cls}>{children}</a>;
 }

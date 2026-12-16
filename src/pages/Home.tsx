@@ -1,9 +1,10 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { connection } from "next/server";
+import { Link } from "react-router";
 import { profile } from "@/content/profile";
-import { allProjects, contributions, latestActivity, skills, syncTimes, type Project } from "@/lib/projects";
-import { hostOf, requestNow, timeAgo } from "@/lib/format";
+import { useData } from "@/data";
+import { mergeStack } from "@/shared/stack";
+import type { Commit, Project } from "@/shared/types";
+import { hostOf, timeAgo } from "@/lib/format";
+import { useTitle } from "@/lib/use-title";
 import { ButtonLink, ExternalLink, LanguageBar, StackList, StatusDot, StatusText } from "@/components/bits";
 import { ContributionGraph } from "@/components/contribution-graph";
 import { ProjectIndex, type IndexRow } from "@/components/project-index";
@@ -11,25 +12,37 @@ import { ContactLinks } from "@/components/contact-links";
 import { ExperienceSection } from "@/components/experience";
 import { resumeSkills } from "@/content/experience";
 
-export default function Home() {
-  return (
-    <Suspense fallback={<HomeSkeleton />}>
-      <HomeContent />
-    </Suspense>
-  );
+/** Technologies across all projects, with the projects that use each. */
+function skills(projects: Project[]): { name: string; projects: { title: string; slug: string }[] }[] {
+  const map = new Map<string, { title: string; slug: string }[]>();
+  for (const p of projects) {
+    for (const s of mergeStack(p.stack, p.languages.filter((l) => l.share > 0.05).map((l) => l.name))) {
+      if (!map.has(s)) map.set(s, []);
+      map.get(s)!.push({ title: p.title, slug: p.slug });
+    }
+  }
+  return [...map.entries()]
+    .map(([name, ps]) => ({ name, projects: ps }))
+    .sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name));
 }
 
-async function HomeContent() {
-  await connection();
-  const projects = allProjects();
-  const now = await requestNow();
+/** Latest commits across all public projects. */
+function latestActivity(projects: Project[], limit = 8): (Commit & { project: Project })[] {
+  return projects
+    .flatMap((p) => p.commits.map((c) => ({ ...c, project: p })))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, limit);
+}
+
+export function Home() {
+  useTitle();
+  const { projects, snapshot, now, liveState } = useData();
 
   if (!projects.length) return <EmptyState />;
 
   const live = projects.filter((p) => p.liveUrl);
   const featured = projects.filter((p) => p.featured !== null).slice(0, 5);
   const totalCommits = projects.reduce((a, p) => a + p.commitCount, 0);
-  const times = syncTimes();
 
   const rows: IndexRow[] = projects.map((p) => ({
     slug: p.slug,
@@ -65,11 +78,11 @@ async function HomeContent() {
           </div>
         </div>
 
-        <LivePanel live={live} checkedAt={times.sites} totalCommits={totalCommits} projectCount={projects.length} now={now} />
+        <LivePanel live={live} checkedAt={snapshot.sitesCheckedAt} liveState={liveState} totalCommits={totalCommits} projectCount={projects.length} now={now} />
       </section>
 
       <section id="work" aria-labelledby="work-h" className="pb-24">
-        <SectionHead id="work-h" title="Selected work" note={`Synced from GitHub ${timeAgo(times.github, now)}`} />
+        <SectionHead id="work-h" title="Selected work" note={`Synced from GitHub ${timeAgo(snapshot.githubSyncedAt, now)}`} />
         <div className="grid gap-5">
           {featured[0] && <FeaturedLarge p={featured[0]} now={now} />}
           <div className="grid gap-5 md:grid-cols-2">
@@ -92,7 +105,7 @@ async function HomeContent() {
         <SectionHead id="activity-h" title="Activity" note="From the GitHub contribution calendar" />
         <div className="grid gap-5">
           <div className="glass min-w-0 rounded-panel p-6 sm:p-7">
-            <ContributionGraph days={contributions()} />
+            <ContributionGraph days={snapshot.contributions} />
           </div>
           <RecentCommits projects={projects} now={now} />
         </div>
@@ -122,21 +135,21 @@ function SectionHead({ id, title, note }: { id: string; title: string; note?: st
   );
 }
 
-function LivePanel({ live, checkedAt, totalCommits, projectCount, now }: { live: Project[]; checkedAt: string | null; totalCommits: number; projectCount: number; now: number }) {
+function LivePanel({ live, checkedAt, liveState, totalCommits, projectCount, now }: { live: Project[]; checkedAt: string | null; liveState: "checking" | "done" | "blocked"; totalCommits: number; projectCount: number; now: number }) {
   const up = live.filter((p) => p.status.state === "up").length;
   const allUp = up === live.length;
   return (
     <aside className="rise glass surface-olive rounded-panel p-2" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby="live-h">
       <div className="flex items-center justify-between px-4 pb-3 pt-4">
         <h2 id="live-h" className="font-display text-[17px] font-semibold tracking-tight">Live right now</h2>
-        <Link href="/status" className={`tabular rounded-full px-2.5 py-1 text-[12.5px] font-medium ${allUp ? "bg-signal/12 text-signal" : "bg-alarm/15 text-alarm"}`}>
+        <Link to="/status" className={`tabular rounded-full px-2.5 py-1 text-[12.5px] font-medium ${allUp ? "bg-signal/12 text-signal" : "bg-alarm/15 text-alarm"}`}>
           {up} of {live.length} online
         </Link>
       </div>
       <ul className="grid gap-1">
         {live.map((p) => (
           <li key={p.slug}>
-            <Link href={`/projects/${p.slug}`} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-veil/6">
+            <Link to={`/projects/${p.slug}`} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[18px] px-4 py-3 transition-colors hover:bg-veil/6">
               <StatusDot state={p.status.state} />
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-medium text-ink">{p.title}</span>
@@ -150,7 +163,8 @@ function LivePanel({ live, checkedAt, totalCommits, projectCount, now }: { live:
         ))}
       </ul>
       <p className="tabular border-t border-veil/6 px-4 pb-3 pt-3.5 text-[12.5px] text-fog">
-        {projectCount} projects, {totalCommits.toLocaleString("en-IN")} commits. Checked {timeAgo(checkedAt, now)}.
+        {projectCount} projects, {totalCommits.toLocaleString("en-IN")} commits.{" "}
+        {liveState === "checking" ? "Checking each site from your browser…" : liveState === "done" ? "Checked from your browser just now." : `Your browser couldn’t reach them, so this is the last sync, ${timeAgo(checkedAt, now)}.`}
       </p>
     </aside>
   );
@@ -171,7 +185,7 @@ function FeaturedLarge({ p, now }: { p: Project; now: number }) {
       <div className="p-7 sm:p-10">
         <p className="text-[13px] font-medium text-accent-text">{p.category}</p>
         <h3 className="mt-2 font-display text-[clamp(2rem,4.4vw,3rem)] font-bold leading-none tracking-[-0.03em]">
-          <Link href={`/projects/${p.slug}`} className="hover:text-accent-text">{p.title}</Link>
+          <Link to={`/projects/${p.slug}`} className="hover:text-accent-text">{p.title}</Link>
         </h3>
         <p className="mt-4 max-w-[44ch] text-[17px] leading-relaxed text-body">{p.tagline}</p>
         {p.highlights.length > 0 && (
@@ -222,7 +236,7 @@ function FeaturedCard({ p, now, compact = false }: { p: Project; now: number; co
         )}
       </div>
       <h3 className={`mt-2 font-display font-bold tracking-[-0.025em] ${compact ? "text-2xl" : "text-[2rem] leading-tight"}`}>
-        <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-panel">{p.title}</Link>
+        <Link to={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-panel">{p.title}</Link>
       </h3>
       <p className="mt-3 max-w-[48ch] text-[15.5px] leading-relaxed text-mist">{p.tagline}</p>
       {!compact && p.highlights.length > 0 && (
@@ -270,7 +284,7 @@ function SkillsSection({ projects }: { projects: Project[] }) {
             <ul className="flex flex-wrap gap-1.5">
               {also.map((s) => (
                 <li key={s.name}>
-                  <Link href={`/projects/${s.projects[0].slug}`} title={s.projects[0].title}
+                  <Link to={`/projects/${s.projects[0].slug}`} title={s.projects[0].title}
                     className="glass-thin block rounded-full px-2.5 py-1 text-[12.5px] text-body transition-colors hover:bg-veil/10">
                     {s.name}
                   </Link>
@@ -304,7 +318,7 @@ function RecentCommits({ projects, now }: { projects: Project[]; now: number }) 
               <span className="line-clamp-2 text-[14.5px] text-ink">{c.message}</span>
             )}
             <span className="text-[12.5px] text-fog">
-              <Link href={`/projects/${c.project.slug}`} className="text-mist hover:text-ink">{c.project.title}</Link>, {timeAgo(c.date, now)}
+              <Link to={`/projects/${c.project.slug}`} className="text-mist hover:text-ink">{c.project.title}</Link>, {timeAgo(c.date, now)}
             </span>
           </li>
         ))}
@@ -319,21 +333,8 @@ function EmptyState() {
       <h1 className="font-display text-3xl font-bold tracking-tight">No projects synced yet</h1>
       <p className="mt-3 text-mist">
         The database is empty. Run <code className="rounded bg-veil/10 px-1.5 py-0.5">npm run sync</code> in a terminal, or open the{" "}
-        <Link href="/status" className="text-accent-text underline underline-offset-4">status page</Link> and press Sync now.
+        <Link to="/status" className="text-accent-text underline underline-offset-4">status page</Link> under <code className="rounded bg-veil/10 px-1.5 py-0.5">npm run dev</code> and press Sync now.
       </p>
     </section>
-  );
-}
-
-function HomeSkeleton() {
-  return (
-    <div className="grid gap-10 pt-24 lg:grid-cols-[1.25fr_1fr]" aria-busy>
-      <div className="grid gap-5">
-        <div className="h-40 w-3/4 rounded-3xl bg-veil/5" />
-        <div className="h-6 w-1/2 rounded-full bg-veil/5" />
-        <div className="h-20 w-full rounded-2xl bg-veil/5" />
-      </div>
-      <div className="glass h-80 rounded-panel" />
-    </div>
   );
 }

@@ -1,11 +1,11 @@
-import { db, setMeta } from "./db";
+import { db, save } from "./store";
 import { reportIssue, resolveIssue } from "./issues";
-import { liveTargets } from "./projects";
+import { liveTargets } from "./snapshot";
 
 const SLOW_MS = 3000;
 const TIMEOUT_MS = 12_000;
-/** Keep 30 days of checks; older rows are pruned on every run. */
-const RETENTION_DAYS = 30;
+/** Keep 14 days of checks; older ones are pruned on every run. */
+const RETENTION_DAYS = 14;
 
 export type CheckResult = { repo: string; url: string; ok: boolean; status: number | null; latencyMs: number | null; error: string | null };
 
@@ -42,11 +42,9 @@ async function run(): Promise<CheckResult[]> {
   const targets = liveTargets();
   const results = await Promise.all(targets.map((t) => checkOne(t.repo, t.url)));
   const now = new Date().toISOString();
-  const ins = db().prepare(
-    "INSERT INTO site_checks (repo, url, ok, status, latency_ms, error, checked_at) VALUES (?,?,?,?,?,?,?)",
-  );
+  const d = db();
   for (const r of results) {
-    ins.run(r.repo, r.url, r.ok ? 1 : 0, r.status, r.latencyMs, r.error, now);
+    (d.checks[r.repo] ??= []).push({ url: r.url, ok: r.ok, status: r.status, ms: r.latencyMs, error: r.error, at: now });
     const downKey = `site:${r.repo}:down`;
     const slowKey = `site:${r.repo}:slow`;
     if (!r.ok) {
@@ -70,9 +68,9 @@ async function run(): Promise<CheckResult[]> {
       });
     } else if (r.ok) resolveIssue(slowKey);
   }
-  db()
-    .prepare("DELETE FROM site_checks WHERE checked_at < ?")
-    .run(new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString());
-  setMeta("sites_checked_at", now);
+  const cutoff = new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString();
+  for (const repo of Object.keys(d.checks)) d.checks[repo] = d.checks[repo].filter((c) => c.at >= cutoff);
+  d.meta.sitesCheckedAt = now;
+  save();
   return results;
 }

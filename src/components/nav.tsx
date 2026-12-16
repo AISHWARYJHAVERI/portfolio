@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { profile } from "@/content/profile";
 
 const links: { href: string; label: string; wide?: boolean }[] = [
@@ -87,7 +85,7 @@ export function Nav() {
               compact ? "opacity-0" : "opacity-100 delay-200"
             }`}
           >
-            <Link href="/" className="whitespace-nowrap font-display text-[15px] font-semibold tracking-tight text-ink">
+            <Link to="/" className="whitespace-nowrap font-display text-[15px] font-semibold tracking-tight text-ink">
               <span className="sm:hidden">{profile.name.split(" ")[0]}</span>
               <span className="hidden sm:inline">{profile.name}</span>
             </Link>
@@ -95,7 +93,7 @@ export function Nav() {
               {links.map((l) => (
                 <li key={l.href} className={l.wide ? "hidden sm:block" : undefined}>
                   <Link
-                    href={l.href}
+                    to={l.href}
                     className="block whitespace-nowrap rounded-full px-3 py-1.5 text-mist transition-colors hover:bg-veil/8 hover:text-ink"
                   >
                     {l.label}
@@ -138,7 +136,7 @@ export function Nav() {
             {links.map((l) => (
               <li key={l.href}>
                 <Link
-                  href={l.href}
+                  to={l.href}
                   onClick={() => close(false)}
                   className="block rounded-[18px] px-4 py-2.5 text-body transition-colors hover:bg-veil/10 hover:text-ink"
                 >

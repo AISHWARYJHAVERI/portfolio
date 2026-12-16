@@ -1,4 +1,4 @@
-import { getMeta } from "./db";
+import { db, save } from "./store";
 import { syncGitHub } from "./github";
 import { checkAllSites } from "./health";
 import { reportIssue, resolveIssue } from "./issues";
@@ -16,6 +16,7 @@ async function safely(name: string, fn: () => Promise<unknown>) {
   try {
     await fn();
     resolveIssue(`scheduler:${name}`);
+    save();
   } catch (err) {
     console.error(`[portfolio] ${name} failed:`, err);
     reportIssue({
@@ -24,19 +25,20 @@ async function safely(name: string, fn: () => Promise<unknown>) {
       priority: "medium",
       title: `Background ${name} crashed`,
       detail: (err as Error).message,
-      fix: "Check the terminal running `npm run dev` for the stack trace. If the database file is locked or corrupt, stop the server, delete data/portfolio.db and run `npm run sync`.",
+      fix: "Check the terminal running `npm run dev` for the stack trace. If data/db.json is corrupt, stop the server, delete it and run `npm run sync`.",
     });
+    save();
   }
 }
 
-/** Keeps GitHub data and site uptime fresh while the server runs. Started once from instrumentation.ts. */
+/** Keeps GitHub data and site checks fresh while `npm run dev` runs. Started once by the dev API plugin. */
 export function startScheduler() {
   if (globalThis.__portfolioScheduler) return;
   globalThis.__portfolioScheduler = true;
 
   const tick = async () => {
-    if (age(getMeta("github_synced_at")) >= GITHUB_EVERY_MS) await safely("GitHub sync", syncGitHub);
-    if (age(getMeta("sites_checked_at")) >= SITES_EVERY_MS) await safely("site check", checkAllSites);
+    if (age(db().meta.githubSyncedAt) >= GITHUB_EVERY_MS) await safely("GitHub sync", syncGitHub);
+    if (age(db().meta.sitesCheckedAt) >= SITES_EVERY_MS) await safely("site check", checkAllSites);
   };
   // First run shortly after boot so it doesn't compete with the first page compile.
   setTimeout(tick, 3_000);

@@ -9,6 +9,11 @@
  *         data-theme="harbor" (the original dark slate, kept as a fallback)
  * Pick one in src/content/profile.ts.
  */
+:root {
+  --font-bricolage: "Bricolage Grotesque Variable";
+  --font-hanken: "Hanken Grotesk Variable";
+}
+
 @theme inline {
   --color-ink: var(--ink);
   --color-body: var(--body);

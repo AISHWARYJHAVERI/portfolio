@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { db, setMeta, tx } from "./db";
-import { reportIssue, resolveIssue, resolveStale } from "./issues";
-import { stackFromDeps } from "./stack";
-import { profile } from "../content/profile";
-import { overrides } from "../content/projects";
+import { db, save } from "./store";
+import { pruneResolved, reportIssue, resolveIssue, resolveStale } from "./issues";
+import { stackFromDeps } from "../src/shared/stack";
+import { profile } from "../src/content/profile";
+import { overrides } from "../src/content/projects";
 
 const API = "https://api.github.com";
 
@@ -38,7 +38,7 @@ function client(token: string | null) {
   async function request(pathOrUrl: string, init?: RequestInit): Promise<Response> {
     const url = pathOrUrl.startsWith("http") ? pathOrUrl : `${API}${pathOrUrl}`;
     // Retry dropped connections and GitHub 5xx responses: 3 attempts, 0.5s then 1.5s apart.
-    let res: Response | null = null;
+    let res: Response;
     for (let attempt = 0; ; attempt++) {
       try {
         res = await fetch(url, { ...init, headers: { ...headers, ...init?.headers }, signal: AbortSignal.timeout(20_000) });
@@ -191,6 +191,7 @@ async function runSync(): Promise<SyncResult> {
             fix: "Check your internet connection and that the username in src/content/profile.ts is right, then press Sync now.",
           },
     );
+    save();
     return { ok: false, repos: 0, errors: 1, message: e.message };
   }
   resolveIssue("github:list");
@@ -225,12 +226,10 @@ async function runSync(): Promise<SyncResult> {
   await Promise.all(workers);
 
   // Repos deleted on GitHub disappear from the portfolio.
-  const names = repos.map((r) => r.name);
-  tx(() => {
-    const placeholders = names.map(() => "?").join(",") || "''";
-    db().prepare(`DELETE FROM repos WHERE name NOT IN (${placeholders})`).run(...names);
-    db().prepare(`DELETE FROM commits WHERE repo NOT IN (${placeholders})`).run(...names);
-  });
+  const names = new Set(repos.map((r) => r.name));
+  const d = db();
+  for (const name of Object.keys(d.repos)) if (!names.has(name)) delete d.repos[name];
+  for (const name of Object.keys(d.checks)) if (!names.has(name)) delete d.checks[name];
 
   try {
     if (token) await syncContributions(gh);
@@ -249,7 +248,9 @@ async function runSync(): Promise<SyncResult> {
   if (!open.has("github:contributions")) resolveIssue("github:contributions");
 
   resolveStale("repo:", open);
-  setMeta("github_synced_at", now);
+  pruneResolved();
+  db().meta.githubSyncedAt = now;
+  save();
   return { ok: errors === 0, repos: synced, errors, message: `Synced ${synced} repositories${errors ? `, ${errors} failed` : ""}` };
 }
 
@@ -267,54 +268,38 @@ async function syncRepo(gh: ReturnType<typeof client>, r: RepoApi, now: string, 
 
   const lastCommitAt = commits?.[0]?.commit.author?.date ?? r.pushed_at;
 
-  tx(() => {
-    db()
-      .prepare(
-        `INSERT INTO repos (name, description, homepage, html_url, is_private, is_fork, is_archived, primary_language,
-           stars, forks, open_issues, size_kb, default_branch, topics, languages, stack, readme, commit_count,
-           last_commit_at, created_at, pushed_at, synced_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-         ON CONFLICT(name) DO UPDATE SET
-           description=excluded.description, homepage=excluded.homepage, html_url=excluded.html_url,
-           is_private=excluded.is_private, is_fork=excluded.is_fork, is_archived=excluded.is_archived,
-           primary_language=excluded.primary_language, stars=excluded.stars, forks=excluded.forks,
-           open_issues=excluded.open_issues, size_kb=excluded.size_kb, default_branch=excluded.default_branch,
-           topics=excluded.topics, languages=excluded.languages, stack=excluded.stack, readme=excluded.readme,
-           commit_count=excluded.commit_count, last_commit_at=excluded.last_commit_at,
-           created_at=excluded.created_at, pushed_at=excluded.pushed_at, synced_at=excluded.synced_at`,
-      )
-      .run(
-        r.name,
-        r.description,
-        r.homepage || null,
-        r.html_url,
-        r.private ? 1 : 0,
-        r.fork ? 1 : 0,
-        r.archived ? 1 : 0,
-        r.language,
-        r.stargazers_count,
-        r.forks_count,
-        r.open_issues_count,
-        r.size,
-        r.default_branch,
-        JSON.stringify(r.topics ?? []),
-        JSON.stringify(languages ?? {}),
-        JSON.stringify(stack),
-        readme,
-        commitCount,
-        lastCommitAt,
-        r.created_at,
-        r.pushed_at,
-        now,
-      );
-    db().prepare("DELETE FROM commits WHERE repo = ?").run(r.name);
-    if (!r.private) {
-      const ins = db().prepare("INSERT OR IGNORE INTO commits (repo, sha, message, date, url) VALUES (?,?,?,?,?)");
-      for (const c of commits ?? []) {
-        ins.run(r.name, c.sha, c.commit.message.split("\n")[0].slice(0, 200), c.commit.author?.date ?? now, c.html_url);
-      }
-    }
-  });
+  db().repos[r.name] = {
+    name: r.name,
+    description: r.description,
+    homepage: r.homepage || null,
+    htmlUrl: r.html_url,
+    isPrivate: r.private,
+    isFork: r.fork,
+    isArchived: r.archived,
+    language: r.language,
+    stars: r.stargazers_count,
+    forks: r.forks_count,
+    openIssues: r.open_issues_count,
+    sizeKb: r.size,
+    defaultBranch: r.default_branch,
+    topics: r.topics ?? [],
+    languages: languages ?? {},
+    stack,
+    readme,
+    commitCount,
+    lastCommitAt,
+    createdAt: r.created_at,
+    pushedAt: r.pushed_at,
+    syncedAt: now,
+    commits: r.private
+      ? []
+      : (commits ?? []).map((c) => ({
+          sha: c.sha,
+          message: c.commit.message.split("\n")[0].slice(0, 200),
+          date: c.commit.author?.date ?? now,
+          url: c.html_url,
+        })),
+  };
 
   if (!r.private && !readme && !overrides[r.name]?.hidden) {
     const key = `repo:${r.name}:readme`;
@@ -343,9 +328,5 @@ async function syncContributions(gh: ReturnType<typeof client>) {
     { login: profile.githubUser },
   );
   const days = data.user.contributionsCollection.contributionCalendar.weeks.flatMap((w) => w.contributionDays);
-  tx(() => {
-    db().exec("DELETE FROM contributions");
-    const ins = db().prepare("INSERT INTO contributions (date, count) VALUES (?, ?)");
-    for (const d of days) ins.run(d.date, d.contributionCount);
-  });
+  db().contributions = days.map((d) => ({ date: d.date, count: d.contributionCount }));
 }

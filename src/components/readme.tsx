@@ -31,7 +31,6 @@ export function Readme({ markdown, repo }: { markdown: string; repo: string }) {
               {children}
             </a>
           ),
-          // eslint-disable-next-line @next/next/no-img-element
           img: ({ src, alt, width, height }) => <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} width={width} height={height} loading="lazy" />,
         }}
       >

@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { profile } from "@/content/profile";
 import { ButtonLink } from "./bits";
 
@@ -10,7 +8,8 @@ export function ContactLinks({ emphasise = false }: { emphasise?: boolean }) {
     c.email && { href: `mailto:${c.email}`, label: "Email me" },
     c.linkedin && { href: c.linkedin, label: "LinkedIn" },
     c.github && { href: c.github, label: "GitHub" },
-    c.resume && existsSync(path.join(process.cwd(), "public", c.resume)) && { href: c.resume, label: "Download resume" },
+    // __HAS_RESUME__ is true when public/resume.pdf existed at build time (see vite.config.ts).
+    c.resume && __HAS_RESUME__ && { href: c.resume, label: "Download resume" },
   ].filter(Boolean) as { href: string; label: string }[];
 
   return links.map((l, i) => (

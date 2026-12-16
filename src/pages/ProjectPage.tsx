@@ -1,38 +1,27 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { latencyHistory, projectBySlug, recentCommits, type Project } from "@/lib/projects";
-import { hostOf, monthYear, pct, requestNow, timeAgo } from "@/lib/format";
+import { Link, useParams } from "react-router";
+import { useData } from "@/data";
+import type { Project } from "@/shared/types";
+import { hostOf, monthYear, pct, timeAgo } from "@/lib/format";
+import { useTitle } from "@/lib/use-title";
 import { ButtonLink, ExternalLink, LanguageBar, LanguageLegend, LatencySpark, StackList, StatusDot, StatusText } from "@/components/bits";
-import { Readme } from "@/components/readme";
+import { lazy, Suspense } from "react";
 
-export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  await connection();
-  const p = projectBySlug((await params).slug);
-  return p ? { title: p.title, description: p.tagline } : { title: "Project not found" };
-}
+// The Markdown renderer is most of the app's JavaScript, so it loads only on project pages.
+const Readme = lazy(() => import("@/components/readme").then((m) => ({ default: m.Readme })));
+import { NotFound } from "./NotFound";
 
-export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
-  return (
-    <Suspense fallback={<div className="glass mt-16 h-96 rounded-panel" aria-busy />}>
-      <ProjectContent params={params} />
-    </Suspense>
-  );
-}
-
-async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
-  await connection();
-  const p = projectBySlug((await params).slug);
-  if (!p) notFound();
-  const now = await requestNow();
-  const commits = p.isPrivate ? [] : recentCommits(p.repo, 10);
-  const history = p.liveUrl ? latencyHistory(p.repo, 60) : [];
+export function ProjectPage() {
+  const { slug } = useParams();
+  const { projects, now } = useData();
+  const p = projects.find((x) => x.slug === slug);
+  useTitle(p ? p.title : "Project not found");
+  if (!p) return <NotFound />;
+  const commits = p.commits;
+  const history = p.history.slice(-60);
 
   return (
     <article className="pt-12 sm:pt-16">
-      <Link href="/#work" className="text-[14px] text-mist hover:text-ink">Back to all work</Link>
+      <Link to="/#work" className="text-[14px] text-mist hover:text-ink">Back to all work</Link>
 
       <header className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
@@ -71,7 +60,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
             <h2 id="readme-h" className="font-display text-2xl font-semibold tracking-tight">From the README</h2>
             <div className="glass mt-5 rounded-panel p-6 sm:p-9">
               {p.readme ? (
-                <Readme markdown={p.readme} repo={p.repo} />
+                <Suspense fallback={<p className="text-fog">Loading the README…</p>}><Readme markdown={p.readme} repo={p.repo} /></Suspense>
               ) : (
                 <p className="text-mist">
                   {p.isPrivate ? "This repository is private, so its README isn't published here." : "This repository doesn't have a README yet."}
@@ -112,7 +101,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
   );
 }
 
-function LiveCard({ p, history, now }: { p: Project; history: ReturnType<typeof latencyHistory>; now: number }) {
+function LiveCard({ p, history, now }: { p: Project; history: Project["history"]; now: number }) {
   const down = p.status.state === "down";
   return (
     <section aria-label="Live status" className={`glass surface-olive rounded-panel p-5 ${down ? "ring-1 ring-alarm/60" : ""}`}>
@@ -123,7 +112,8 @@ function LiveCard({ p, history, now }: { p: Project; history: ReturnType<typeof 
       <p className="mt-4 text-[14px]"><StatusText status={p.status} /></p>
       <div className="mt-4"><LatencySpark points={history} /></div>
       <p className="tabular mt-3 text-[12.5px] text-fog">
-        {p.status.checks} checks, {pct(p.status.uptime)} uptime. Last checked {timeAgo(p.status.checkedAt, now)}.
+        {p.status.checks} checks, {pct(p.status.uptime)} uptime.{" "}
+        {p.status.source === "browser" ? "Checked from your browser just now." : `Last checked ${timeAgo(p.status.checkedAt, now)}.`}
       </p>
     </section>
   );

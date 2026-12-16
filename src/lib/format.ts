@@ -1,6 +1,6 @@
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-/** "3 days ago", "last month". Call only in request-time code (after connection()). */
+/** "3 days ago", "last month". */
 export function timeAgo(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "never";
   const diff = (Date.parse(iso) - now) / 1000;
@@ -37,10 +37,3 @@ export const LANG_COLOR: Record<string, string> = {
   PLpgSQL: "#336790",
   Shell: "#89e051",
 };
-
-/** Marks the render as request-time and returns the current timestamp. */
-export async function requestNow(): Promise<number> {
-  const { connection } = await import("next/server");
-  await connection();
-  return Date.now();
-}

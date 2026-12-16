@@ -1,7 +1,5 @@
-"use client";
-
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router";
 import { LANG_COLOR } from "@/lib/format";
 
 export type IndexRow = {
@@ -74,7 +72,7 @@ export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
         {shown.map((r) => (
           <li key={r.slug}>
             <Link
-              href={`/projects/${r.slug}`}
+              to={`/projects/${r.slug}`}
               className="grid grid-cols-1 gap-x-6 gap-y-1 rounded-[20px] px-4 py-4 transition-colors hover:bg-veil/6 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_9rem_7rem] sm:items-center"
             >
               <span className="font-display text-[17px] font-semibold tracking-tight text-ink">

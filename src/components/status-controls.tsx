@@ -1,14 +1,15 @@
-"use client";
+import { useState } from "react";
+import { useData } from "@/data";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-
+/**
+ * Sync and Ignore talk to the dev-only API in server/vite-plugin.ts, so they
+ * appear only under `npm run dev`. The live site is static and has no API.
+ */
 type Msg = { tone: "ok" | "error"; text: string } | null;
 
 export function SyncButtons() {
-  const router = useRouter();
+  const { reload } = useData();
   const [busy, setBusy] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
   const [msg, setMsg] = useState<Msg>(null);
 
   async function run(target: "github" | "sites", label: string) {
@@ -23,7 +24,7 @@ export function SyncButtons() {
           ? { tone: body.github.ok ? "ok" : "error", text: body.github.message }
           : { tone: body.sites.down ? "error" : "ok", text: `Checked ${body.sites.checked} sites, ${body.sites.down} offline` },
       );
-      startTransition(() => router.refresh());
+      await reload();
     } catch (err) {
       setMsg({ tone: "error", text: `${label} failed: ${(err as Error).message}` });
     } finally {
@@ -49,21 +50,26 @@ export function SyncButtons() {
 }
 
 export function IgnoreButton({ id, ignored }: { id: number; ignored: boolean }) {
-  const router = useRouter();
+  const { reload } = useData();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function toggle() {
     setPending(true);
     setError(null);
-    const res = await fetch(`/api/issues/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ignored: !ignored }),
-    });
-    setPending(false);
-    if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? "Could not update");
-    else router.refresh();
+    try {
+      const res = await fetch(`/api/issues/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ignored: !ignored }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Could not update");
+      await reload();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setPending(false);
+    }
   }
 
   return (

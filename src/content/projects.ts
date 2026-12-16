@@ -95,9 +95,9 @@ export const overrides: Record<string, ProjectOverride> = {
   },
   portfolio: {
     title: "This portfolio",
-    tagline: "Builds itself from GitHub and checks every live project for uptime every 10 minutes.",
+    tagline: "Builds itself from GitHub, and checks every live project from your browser when you open it.",
     category: "Full-stack",
-    extraStack: ["SQLite"],
+    extraStack: ["Node.js", "JSON database", "runs-on.dev"],
   },
   PRODIGY_DS_01: {
     title: "Distribution visualisation",
