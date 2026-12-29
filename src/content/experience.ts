@@ -14,15 +14,25 @@ export type Role = {
 
 export const roles: Role[] = [
   {
+    title: "Junior AI Engineer",
+    company: "Ellynt AI",
+    location: "Ahmedabad, Gujarat",
+    start: "2026-10", // joined 1 October
+    end: null,
+    // Company work is confidential, so add only what Ellynt AI agrees can be public.
+    points: [],
+    skills: [],
+  },
+  {
     title: "AI/ML Developer Intern",
     company: "ModelsLab",
     location: "Gandhinagar, Gujarat",
     start: "2026-02",
-    end: null,
+    end: "2026-10", // left 3 October
     points: [
-      "Work with the development and research teams on AI and machine learning projects for real-world applications",
-      "Build, evaluate and deploy machine learning workflows for computer vision and generative AI",
-      "Integrate models with production applications and APIs",
+      "Worked with the development and research teams on AI and machine learning projects for real-world applications",
+      "Built, evaluated and deployed machine learning workflows for computer vision and generative AI",
+      "Integrated models with production applications and APIs",
     ],
     skills: ["Computer Vision", "Generative AI", "Model Deployment", "REST APIs"],
   },

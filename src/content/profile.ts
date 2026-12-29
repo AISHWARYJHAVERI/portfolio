@@ -11,7 +11,7 @@ export const profile = {
   title: "AI/ML & Full-Stack Developer",
   githubUser: "AISHWARYJHAVERI",
   intro:
-    "I design, build and launch AI-powered products: an app that prices anything from a photo, inspection software for a factory floor, a workspace that runs whole events. You can open and try them yourself.",
+    "I design, build and launch AI-powered products: an app that prices anything from a photo, inspection software for a factory floor, a workspace that runs whole events. You can open and try most of them yourself.",
   /** The live address, with no slash at the end. Link previews need it. */
   siteUrl: "https://aishwaryjhaveri-portfolio.runs-on.dev",
   location: "India",

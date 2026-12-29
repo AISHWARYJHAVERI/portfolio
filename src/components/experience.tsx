@@ -19,7 +19,7 @@ export function ExperienceSection({ now }: { now: number }) {
     <section id="experience" aria-labelledby="experience-h" className="pb-24">
       <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="experience-h" className="font-display text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-none tracking-[-0.03em]">Experience</h2>
-        <p className="text-[13.5px] text-fog">Three internships across AI/ML, data science and .NET</p>
+        <p className="text-[13.5px] text-fog">Junior AI Engineer, after three internships in AI/ML, data science and .NET</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -46,12 +46,12 @@ export function ExperienceSection({ now }: { now: number }) {
                     <span className="font-normal text-fog">, {r.location}</span>
                     {current && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle text-[11.5px] font-semibold text-on-accent">Current</span>}
                   </p>
-                  <ul className="mt-4 grid gap-2 text-[15px] leading-relaxed text-body">
+                  {r.points.length > 0 && <ul className="mt-4 grid gap-2 text-[15px] leading-relaxed text-body">
                     {r.points.map((p) => (
                       <li key={p} className="flex gap-3"><span className="mt-[11px] h-px w-3 shrink-0 bg-accent-text/60" />{p}</li>
                     ))}
-                  </ul>
-                  <div className="mt-4"><StackList stack={r.skills} /></div>
+                  </ul>}
+                  {r.skills.length > 0 && <div className="mt-4"><StackList stack={r.skills} /></div>}
                 </div>
               </li>
             );

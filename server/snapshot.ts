@@ -93,7 +93,9 @@ export function buildSnapshot(): Snapshot {
       (a, b) =>
         (a.featured ?? 999) - (b.featured ?? 999) || (b.lastCommitAt ?? "").localeCompare(a.lastCommitAt ?? ""),
     );
-  const sorted = sortIssues(d.issues);
+  // Skip old site alerts for projects that no longer show a live link: their text contains the address.
+  const linked = new Set(liveTargets().map((t) => t.repo));
+  const sorted = sortIssues(d.issues).filter((i) => !i.key.startsWith("site:") || linked.has(i.key.split(":")[1]));
   return {
     generatedAt: new Date().toISOString(),
     githubSyncedAt: d.meta.githubSyncedAt,

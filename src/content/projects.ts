@@ -39,6 +39,8 @@ export const overrides: Record<string, ProjectOverride> = {
     tagline: "Tablet app that walks factory operators through a 22-point motherboard inspection.",
     category: "AI & ML",
     featured: 2,
+    // Company app: show the preview picture only, never the address.
+    liveUrl: null,
     highlights: [
       "React Native (Expo) app built for tablets, with barcode-gun and camera scanning of 13 formats",
       "Operator IDs assigned with Firestore transactions so two tablets never collide",
