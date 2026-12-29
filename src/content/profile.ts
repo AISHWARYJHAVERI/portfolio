@@ -8,10 +8,10 @@ export const profile = {
   /** "desert": sand, olive drab and signal yellow. "harbor": the original dark slate, kept as a fallback. */
   theme: "desert" as Theme,
   name: "Aishwary Jhaveri",
-  title: "AI-First Full-Stack & ML Developer",
+  title: "AI/ML & Full-Stack Developer",
   githubUser: "AISHWARYJHAVERI",
   intro:
-    "I build web and mobile products that put AI to work: photo-to-price shopping, factory QC on tablets, event CRMs and QR workflows. Every one ships to a real URL, and this page checks that each of them is still up.",
+    "I design, build and launch AI-powered products: an app that prices anything from a photo, inspection software for a factory floor, a workspace that runs whole events. You can open and try them yourself.",
   location: "India",
   contact: {
     email: "aishwaryzaveri@gmail.com",

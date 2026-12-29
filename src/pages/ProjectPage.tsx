@@ -1,138 +1,106 @@
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router";
+import { ButtonLink, StackList } from "@/components/bits";
+import { Screenshot } from "@/components/screenshot";
+import { caseStudies } from "@/content/case-studies";
 import { useData } from "@/data";
-import type { Project } from "@/shared/types";
-import { hostOf, monthYear, pct, timeAgo } from "@/lib/format";
+import { hostOf, monthYear } from "@/lib/format";
 import { useTitle } from "@/lib/use-title";
-import { ButtonLink, ExternalLink, LanguageBar, LanguageLegend, LatencySpark, StackList, StatusDot, StatusText } from "@/components/bits";
-import { lazy, Suspense } from "react";
-
-// The Markdown renderer is most of the app's JavaScript, so it loads only on project pages.
-const Readme = lazy(() => import("@/components/readme").then((m) => ({ default: m.Readme })));
 import { NotFound } from "./NotFound";
+
+// The Markdown renderer is most of the app's JavaScript, so it loads only when the notes are opened.
+const Readme = lazy(() => import("@/components/readme").then((m) => ({ default: m.Readme })));
 
 export function ProjectPage() {
   const { slug } = useParams();
-  const { projects, now } = useData();
+  const { projects } = useData();
+  const [notes, setNotes] = useState<string | null>(null);
   const p = projects.find((x) => x.slug === slug);
   useTitle(p ? p.title : "Project not found");
   if (!p) return <NotFound />;
-  const commits = p.commits;
-  const history = p.history.slice(-60);
+  const c = caseStudies[p.slug];
+  const next = projects[(projects.indexOf(p) + 1) % projects.length];
 
   return (
-    <article className="pt-12 sm:pt-16">
-      <Link to="/#work" className="text-[14px] text-mist hover:text-ink">Back to all work</Link>
+    <article className="pt-28 sm:pt-32">
+      <Link to="/#work" className="text-[14.5px] text-mist hover:text-ink">Back to all work</Link>
 
-      <header className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div>
-          <p className="text-[14px] font-medium text-accent-text">{p.category}</p>
-          <h1 className="mt-2 font-display text-[clamp(2.6rem,7vw,5rem)] font-bold leading-[0.95] tracking-[-0.035em]">{p.title}</h1>
-          <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-body">{p.tagline}</p>
-          <div className="mt-7 flex flex-wrap gap-2.5">
-            {p.liveUrl && <ButtonLink href={p.liveUrl} primary>Open live site</ButtonLink>}
-            {p.repoUrl ? <ButtonLink href={p.repoUrl}>View code on GitHub</ButtonLink> : <span className="glass-thin rounded-full px-4 py-2 text-[14px] text-fog">Source is private</span>}
-          </div>
+      <header className="mt-7 max-w-[820px]">
+        <h1 className="font-display text-[clamp(2.6rem,7vw,5rem)] font-bold leading-[0.95] tracking-[-0.035em]">{p.title}</h1>
+        <p className="mt-5 max-w-[46ch] text-[20px] leading-snug text-body">{p.tagline}</p>
+        <div className="mt-7 flex flex-wrap gap-2.5">
+          {p.liveUrl && <ButtonLink href={p.liveUrl} primary>Try it live</ButtonLink>}
+          {p.repoUrl && <ButtonLink href={p.repoUrl}>View the code</ButtonLink>}
         </div>
-        {p.liveUrl && <LiveCard p={p} history={history} now={now} />}
       </header>
 
-      <dl className="glass surface-olive mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-panel sm:grid-cols-4">
-        <Fact label="Commits" value={p.commitCount.toLocaleString("en-IN")} />
-        <Fact label="Last commit" value={timeAgo(p.lastCommitAt, now)} />
-        <Fact label="Started" value={monthYear(p.createdAt)} />
-        <Fact label="Main language" value={p.language ?? "–"} />
-      </dl>
+      {c?.image && <Screenshot src={c.image} title={p.title} host={p.liveUrl ? hostOf(p.liveUrl) : undefined} eager className="mt-12" />}
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {c && (
+        <div className="mt-14 grid gap-10 md:grid-cols-3">
+          {([["The problem", c.problem], ["What I built", c.built], ["The result", c.result]] as const).map(([k, v]) => (
+            <section key={k} className="border-t-2 border-accent pt-5">
+              <h2 className="font-display text-xl font-semibold tracking-tight">{k}</h2>
+              <p className="mt-3 text-[16.5px] leading-relaxed text-body">{v}</p>
+            </section>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          {p.highlights.length > 0 && (
-            <section aria-labelledby="hl-h" className="mb-12">
-              <h2 id="hl-h" className="font-display text-2xl font-semibold tracking-tight">What it does well</h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {p.highlights.length > 0 ? (
+            <section aria-labelledby="hl-h">
+              <h2 id="hl-h" className="font-display text-2xl font-semibold tracking-tight">How it works</h2>
+              <ul className="mt-4 border-t border-veil/15">
                 {p.highlights.map((h) => (
-                  <li key={h} className="glass-thin rounded-tile p-5 text-[15px] leading-relaxed text-body">{h}</li>
+                  <li key={h} className="border-b border-veil/15 py-4 text-[16px] leading-relaxed text-body">{h}</li>
                 ))}
               </ul>
             </section>
+          ) : (
+            !c && p.description && <p className="max-w-[60ch] text-[17px] leading-relaxed text-body">{p.description}</p>
           )}
-
-          <section aria-labelledby="readme-h">
-            <h2 id="readme-h" className="font-display text-2xl font-semibold tracking-tight">From the README</h2>
-            <div className="glass mt-5 rounded-panel p-6 sm:p-9">
-              {p.readme ? (
-                <Suspense fallback={<p className="text-fog">Loading the README…</p>}><Readme markdown={p.readme} repo={p.repo} /></Suspense>
-              ) : (
-                <p className="text-mist">
-                  {p.isPrivate ? "This repository is private, so its README isn't published here." : "This repository doesn't have a README yet."}
-                </p>
-              )}
-            </div>
-          </section>
         </div>
-
-        <aside className="grid content-start gap-5">
-          <Panel title="Built with">
-            {p.stack.length ? <StackList stack={p.stack} /> : <p className="text-[14px] text-fog">No dependencies detected.</p>}
-          </Panel>
-          {p.languages.length > 0 && (
-            <Panel title="Languages">
-              <LanguageBar languages={p.languages} height={8} />
-              <div className="mt-4"><LanguageLegend languages={p.languages} /></div>
-            </Panel>
-          )}
-          {commits.length > 0 && (
-            <Panel title="Recent commits">
-              <ol className="grid gap-3.5">
-                {commits.map((c) => (
-                  <li key={c.sha} className="grid gap-0.5">
-                    <ExternalLink href={c.url ?? p.repoUrl!} className="line-clamp-2 text-[14px] text-ink hover:text-accent-text">{c.message}</ExternalLink>
-                    <span className="tabular text-[12px] text-fog">{c.sha.slice(0, 7)}, {timeAgo(c.date, now)}</span>
-                  </li>
-                ))}
-              </ol>
-            </Panel>
-          )}
-          {p.topics.length > 0 && (
-            <Panel title="Topics"><StackList stack={p.topics} /></Panel>
-          )}
+        <aside className="surface-olive glass h-fit rounded-panel p-7">
+          <dl className="grid gap-5">
+            <div>
+              <dt className="text-[13.5px] text-fog">Type</dt>
+              <dd className="mt-1 text-[16px] font-medium text-ink">{p.category}</dd>
+            </div>
+            {p.createdAt && (
+              <div>
+                <dt className="text-[13.5px] text-fog">Started</dt>
+                <dd className="mt-1 text-[16px] font-medium text-ink">{monthYear(p.createdAt)}</dd>
+              </div>
+            )}
+            {p.stack.length > 0 && (
+              <div>
+                <dt className="mb-2 text-[13.5px] text-fog">Built with</dt>
+                <dd><StackList stack={p.stack} /></dd>
+              </div>
+            )}
+          </dl>
         </aside>
       </div>
+
+      {p.readme && (
+        <details key={p.slug} className="mt-14" onToggle={(e) => e.currentTarget.open && setNotes(p.slug)}>
+          <summary className="w-fit cursor-pointer rounded-full text-[15.5px] font-medium text-accent-text">Technical notes</summary>
+          <div className="glass mt-5 rounded-panel p-6 sm:p-9">
+            {notes === p.slug && (
+              <Suspense fallback={<p className="text-fog">Loading the notes…</p>}><Readme markdown={p.readme} repo={p.repo} /></Suspense>
+            )}
+          </div>
+        </details>
+      )}
+
+      {next !== p && (
+        <Link to={`/projects/${next.slug}`} className="group mt-20 block border-t border-veil/15 pt-8">
+          <span className="text-[14.5px] text-mist">Next project</span>
+          <span className="mt-1 block font-display text-[clamp(1.8rem,4vw,2.8rem)] font-bold tracking-[-0.03em] group-hover:text-accent-text">{next.title}</span>
+        </Link>
+      )}
     </article>
-  );
-}
-
-function LiveCard({ p, history, now }: { p: Project; history: Project["history"]; now: number }) {
-  const down = p.status.state === "down";
-  return (
-    <section aria-label="Live status" className={`glass surface-olive rounded-panel p-5 ${down ? "ring-1 ring-alarm/60" : ""}`}>
-      <div className="flex items-center gap-2.5 rounded-full bg-shade/25 px-3.5 py-2 text-[13.5px]">
-        <StatusDot state={p.status.state} />
-        <ExternalLink href={p.liveUrl!} className="truncate text-mist hover:text-ink">{hostOf(p.liveUrl!)}</ExternalLink>
-      </div>
-      <p className="mt-4 text-[14px]"><StatusText status={p.status} /></p>
-      <div className="mt-4"><LatencySpark points={history} /></div>
-      <p className="tabular mt-3 text-[12.5px] text-fog">
-        {p.status.checks} checks, {pct(p.status.uptime)} uptime.{" "}
-        {p.status.source === "browser" ? "Checked from your browser just now." : `Last checked ${timeAgo(p.status.checkedAt, now)}.`}
-      </p>
-    </section>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-surface/40 px-6 py-5">
-      <dt className="text-[13px] text-fog">{label}</dt>
-      <dd className="tabular mt-1 font-display text-xl font-semibold tracking-tight">{value}</dd>
-    </div>
-  );
-}
-
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="glass rounded-panel p-5">
-      <h2 className="mb-4 text-[14px] font-semibold text-ink">{title}</h2>
-      {children}
-    </section>
   );
 }

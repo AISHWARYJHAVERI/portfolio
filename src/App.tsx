@@ -35,7 +35,7 @@ function ScrollManager() {
 
 function Loading() {
   return (
-    <div className="grid gap-10 pt-24 lg:grid-cols-[1.25fr_1fr]" aria-busy>
+    <div className="grid gap-10 pt-32 lg:grid-cols-[1.25fr_1fr]" aria-busy>
       <div className="grid gap-5">
         <div className="h-40 w-3/4 rounded-3xl bg-veil/5" />
         <div className="h-6 w-1/2 rounded-full bg-veil/5" />
@@ -48,7 +48,7 @@ function Loading() {
 
 function LoadError({ message }: { message: string }) {
   return (
-    <section role="alert" className="glass issue-high mx-auto mt-24 max-w-xl rounded-panel border-l-4 p-8">
+    <section role="alert" className="glass issue-high mx-auto mt-32 max-w-xl rounded-panel border-l-4 p-8">
       <p className="text-[13px] font-semibold text-alarm">High priority · Data</p>
       <h1 className="mt-2 font-display text-2xl font-bold tracking-tight">The project data didn’t load</h1>
       <p className="mt-3 text-mist">{message}</p>
@@ -74,7 +74,7 @@ export function App() {
       </a>
       <ScrollManager />
       <Nav />
-      <main id="main" className="mx-auto w-full max-w-[1180px] px-5 pb-24 sm:px-8">
+      <main id="main" className="mx-auto w-full max-w-[1340px] px-5 pb-24 sm:px-8 lg:px-20">
         <DataProvider fallback={<Loading />} error={(m) => <LoadError message={m} />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -84,8 +84,8 @@ export function App() {
           </Routes>
         </DataProvider>
       </main>
-      <footer className="mx-auto max-w-[1180px] px-5 pb-12 text-sm text-fog sm:px-8">
-        Built with React and a small JSON database. Project data comes from GitHub, and your browser checks each live site when the page opens.
+      <footer className="mx-auto max-w-[1340px] px-5 pb-12 text-sm text-fog sm:px-8 lg:px-20">
+        Designed and built by Aishwary Jhaveri.
       </footer>
     </>
   );

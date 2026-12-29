@@ -1,101 +1,43 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { LANG_COLOR } from "@/lib/format";
+import type { Project } from "@/shared/types";
 
-export type IndexRow = {
-  slug: string;
-  title: string;
-  tagline: string;
-  category: string;
-  language: string | null;
-  updated: string;
-  updatedIso: string | null;
-  state: "up" | "down" | "unknown" | null;
-  isPrivate: boolean;
-};
-
-const FILTERS = ["All", "AI & ML", "Full-stack", "Data science", "Live sites"] as const;
+const FILTERS = ["All", "AI & ML", "Full-stack", "Data science"] as const;
 type Filter = (typeof FILTERS)[number];
 
-const STATE = {
-  up: { cls: "text-signal", label: "Live" },
-  down: { cls: "text-alarm font-semibold", label: "Offline" },
-  unknown: { cls: "text-fog", label: "Not checked" },
-};
-
-export function ProjectIndex({ rows }: { rows: IndexRow[] }) {
+/** The projects without a large card. */
+export function ProjectIndex({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>("All");
-  const [sort, setSort] = useState<"featured" | "recent">("featured");
-
-  const shown = useMemo(() => {
-    const list = rows.filter((r) =>
-      filter === "All" ? true : filter === "Live sites" ? r.state !== null : r.category === filter,
-    );
-    return sort === "recent" ? [...list].sort((a, b) => (b.updatedIso ?? "").localeCompare(a.updatedIso ?? "")) : list;
-  }, [rows, filter, sort]);
-
-  const count = (f: Filter) =>
-    rows.filter((r) => (f === "All" ? true : f === "Live sites" ? r.state !== null : r.category === f)).length;
+  const shown = projects.filter((p) => filter === "All" || p.category === filter);
+  const filters = FILTERS.filter((f) => f === "All" || projects.some((p) => p.category === f));
 
   return (
-    <div className="glass rounded-panel p-2">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2">
-        <div role="tablist" aria-label="Filter projects" className="flex flex-wrap gap-1 rounded-full bg-shade/20 p-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={filter === f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition ${
-                filter === f ? "bg-veil/14 text-ink shadow-[inset_0_1px_0_var(--glass-highlight)]" : "text-mist hover:text-ink"
-              }`}
-            >
-              {f} <span className="tabular text-fog">{count(f)}</span>
-            </button>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 pr-2 text-[13px] text-mist">
-          Sort
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as "featured" | "recent")}
-            className="rounded-full border border-veil/10 bg-shade/30 px-3 py-1.5 text-ink"
+    <div>
+      <div role="group" aria-label="Filter projects" className="mb-3 flex flex-wrap gap-1.5">
+        {filters.map((f) => (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+            className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors ${
+              filter === f ? "bg-[var(--olive,var(--accent))] text-[#f8eedb]" : "text-mist hover:bg-veil/8 hover:text-ink"
+            }`}
           >
-            <option value="featured">Featured first</option>
-            <option value="recent">Recently updated</option>
-          </select>
-        </label>
+            {f}
+          </button>
+        ))}
       </div>
-
-      <ul className="mt-1">
-        {shown.map((r) => (
-          <li key={r.slug}>
-            <Link
-              to={`/projects/${r.slug}`}
-              className="grid grid-cols-1 gap-x-6 gap-y-1 rounded-[20px] px-4 py-4 transition-colors hover:bg-veil/6 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_9rem_7rem] sm:items-center"
-            >
-              <span className="font-display text-[17px] font-semibold tracking-tight text-ink">
-                {r.title}
-                {r.isPrivate && <span className="ml-2 align-middle text-[11.5px] font-normal text-fog">private</span>}
-              </span>
-              <span className="truncate text-[14.5px] text-mist">{r.tagline}</span>
-              <span className="flex items-center gap-2 text-[13px] text-mist">
-                {r.language && (
-                  <>
-                    <span className="size-2 rounded-full" style={{ background: LANG_COLOR[r.language] ?? "#8a99a8" }} />
-                    {r.language}
-                  </>
-                )}
-              </span>
-              <span className="flex items-center justify-between gap-3 text-[13px] sm:flex-col sm:items-end sm:gap-0">
-                {r.state ? <span className={STATE[r.state].cls}>{STATE[r.state].label}</span> : <span className="text-fog">Code only</span>}
-                <span className="text-fog">{r.updated}</span>
-              </span>
+      <ul className="border-t border-veil/15">
+        {shown.map((p) => (
+          <li key={p.slug} className="border-b border-veil/15">
+            <Link to={`/projects/${p.slug}`} className="group grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)_auto] sm:items-baseline">
+              <span className="font-display text-[1.25rem] font-semibold tracking-tight text-ink group-hover:text-accent-text">{p.title}</span>
+              <span className="text-[15.5px] leading-relaxed text-mist">{p.tagline}</span>
+              <span className="text-[13.5px] text-fog">{p.category}</span>
             </Link>
           </li>
         ))}
-        {shown.length === 0 && <li className="px-4 py-8 text-mist">No projects in this group yet.</li>}
       </ul>
     </div>
   );

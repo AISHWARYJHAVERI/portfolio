@@ -18,7 +18,7 @@ export function ExperienceSection({ now }: { now: number }) {
   return (
     <section id="experience" aria-labelledby="experience-h" className="pb-24">
       <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="experience-h" className="font-display text-[clamp(1.9rem,4vw,2.6rem)] font-bold tracking-[-0.03em]">Experience</h2>
+        <h2 id="experience-h" className="font-display text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-none tracking-[-0.03em]">Experience</h2>
         <p className="text-[13.5px] text-fog">Three internships across AI/ML, data science and .NET</p>
       </div>
 
@@ -85,7 +85,7 @@ export function ExperienceSection({ now }: { now: number }) {
 
           {offGithubProjects.map((p) => (
             <section key={p.title} aria-label={p.title} className="glass rounded-panel p-6">
-              <p className="text-[13px] font-medium text-accent-text">Not on GitHub</p>
+              <p className="text-[13px] font-medium text-accent-text">Also built</p>
               <h3 className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-tight">{p.title}</h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-body">{p.summary}</p>
               <div className="mt-4"><StackList stack={p.stack} /></div>

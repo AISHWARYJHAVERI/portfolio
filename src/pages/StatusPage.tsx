@@ -4,6 +4,7 @@ import { CATEGORY_LABEL, PRIORITY_GUIDANCE, type Issue, type IssuePriority } fro
 import { hostOf, pct, timeAgo } from "@/lib/format";
 import { useTitle } from "@/lib/use-title";
 import { ExternalLink, LatencySpark, StatusDot, StatusText } from "@/components/bits";
+import { Activity } from "@/components/activity";
 import { IgnoreButton, SyncButtons } from "@/components/status-controls";
 
 /** Sync and Ignore need the dev server's API, so they only show under `npm run dev`. */
@@ -30,7 +31,7 @@ export function StatusPage() {
   const up = live.filter((p) => p.status.state === "up").length;
 
   return (
-    <div className="pt-12 sm:pt-16">
+    <div className="pt-28 sm:pt-32">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="font-display text-[clamp(2.4rem,6vw,4rem)] font-bold leading-none tracking-[-0.035em]">Status</h1>
@@ -103,6 +104,8 @@ export function StatusPage() {
           ))}
         </ul>
       </section>
+
+      <Activity />
     </div>
   );
 }

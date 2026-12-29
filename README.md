@@ -50,6 +50,8 @@ To undo a bad deploy, revert its commit on the `gh-pages` branch.
 | --- | --- |
 | Name, title, intro, email, LinkedIn, resume | `src/content/profile.ts` |
 | Project titles, taglines, categories, featured order, highlights, hidden repos | `src/content/projects.ts` |
+| The problem, build and result text for each project, and its screenshot | `src/content/case-studies.ts`, `public/shots/` |
+| Skills on the globe | `src/content/skills.ts` |
 | Internships, education, awards | `src/content/experience.ts` |
 | Theme (`"desert"` or `"harbor"`) | `theme` in `src/content/profile.ts` |
 | Theme colours, glass effect, type | `src/styles.css` |
