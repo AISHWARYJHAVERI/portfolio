@@ -92,8 +92,7 @@ export function Nav() {
       <nav aria-label="Main" data-compact={compact} data-open={isOpen} className="site-nav glass-nav surface-olive">
         {/* Full bar */}
         <div inert={compact} className="site-nav-bar">
-          <Link to="/" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap">
-            <img src="/favicon.svg" alt="" width={32} height={32} className="hidden size-8 shrink-0 rounded-[8px] ring-1 ring-veil/25 min-[400px]:block" />
+          <Link to="/" className="flex min-w-0 items-baseline gap-3 whitespace-nowrap">
             <span className="font-display text-[16px] font-semibold tracking-tight text-ink">{profile.name}</span>
             <span className="hidden text-[13.5px] text-accent-text md:inline">{profile.title}</span>
           </Link>
