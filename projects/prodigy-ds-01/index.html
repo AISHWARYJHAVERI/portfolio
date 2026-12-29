@@ -5,11 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#e9d2b0" />
     <meta name="description" content="Bar charts and histograms of population data. Prodigy InfoTech internship, task 1." />
+    <script>
+      // Restore night mode before the first paint, so the page never flashes. See src/lib/night.ts.
+      try {
+        if (localStorage.getItem("portfolio-mode") === "dark") {
+          document.documentElement.dataset.mode = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#15170c";
+        }
+      } catch {}
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="preload" href="/data.json" as="fetch" crossorigin="anonymous" />
     <title>Distribution visualisation · Aishwary Jhaveri</title>
-    <script type="module" crossorigin src="/assets/index-Dt0b_IfK.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DkNMIWEN.css">
+    <script type="module" crossorigin src="/assets/index-DEjbmlFy.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CtEKHPcI.css">
   </head>
   <body class="min-h-dvh">
     <div id="root"></div>
