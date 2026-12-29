@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { Activity, BriefcaseBusiness, House, LayoutGrid, Mail, Sparkles, type LucideIcon } from "lucide-react";
+import { Activity, BriefcaseBusiness, House, LayoutGrid, Mail, Moon, Sparkles, Sun, type LucideIcon } from "lucide-react";
 import { profile } from "@/content/profile";
+import { toggleNight, useNight } from "@/lib/night";
 
 const links: { href: string; label: string; section: string | null; icon: LucideIcon; small?: boolean }[] = [
   { href: "/", label: "Home", section: "top", icon: House },
   { href: "/#work", label: "Work", section: "work", icon: LayoutGrid, small: true },
   { href: "/#experience", label: "Experience", section: "experience", icon: BriefcaseBusiness },
   { href: "/#skills", label: "Skills", section: "skills", icon: Sparkles, small: true },
-  { href: "/#contact", label: "Contact", section: "contact", icon: Mail, small: true },
+  { href: "/#contact", label: "Contact", section: "contact", icon: Mail },
   { href: "/status", label: "Status", section: null, icon: Activity },
 ];
 
@@ -33,6 +34,8 @@ function currentSection(): string {
  */
 export function Nav() {
   const { pathname } = useLocation();
+  const night = useNight();
+  const ModeIcon = night ? Sun : Moon;
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState("top");
@@ -101,6 +104,17 @@ export function Nav() {
                 </Link>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                aria-label="Night mode"
+                aria-pressed={night}
+                onClick={(e) => toggleNight(e.currentTarget)}
+                className="grid size-9 place-items-center rounded-full text-mist transition-colors hover:bg-veil/10 hover:text-ink"
+              >
+                <ModeIcon aria-hidden className="size-[17px]" />
+              </button>
+            </li>
           </ul>
         </div>
 
@@ -146,6 +160,18 @@ export function Nav() {
                 </li>
               );
             })}
+            <li>
+              <button
+                type="button"
+                aria-pressed={night}
+                aria-label="Night mode"
+                onClick={(e) => toggleNight(e.currentTarget)}
+                className="flex h-10 w-full items-center gap-3.5 overflow-hidden whitespace-nowrap rounded-full px-[11px] text-[14.5px] font-medium text-mist transition-colors hover:bg-veil/12 hover:text-ink"
+              >
+                <ModeIcon aria-hidden className="size-[18px] shrink-0" strokeWidth={2} />
+                <span className="site-nav-label">{night ? "Day" : "Night"}</span>
+              </button>
+            </li>
           </ul>
         </div>
       </nav>

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ContactLinks } from "@/components/contact-links";
 import { ButtonLink } from "@/components/bits";
 import { ExperienceSection } from "@/components/experience";
+import { Lamp } from "@/components/lamp";
 import { ProjectIndex } from "@/components/project-index";
 import { Screenshot } from "@/components/screenshot";
 import { SkillsSection } from "@/components/skills-section";
@@ -24,7 +25,7 @@ export function Home() {
 
   return (
     <>
-      <section className="grid items-center gap-14 pb-24 pt-28 sm:pt-36 lg:min-h-[min(100svh,860px)] lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+      <section className="relative grid items-center gap-14 pb-24 pt-28 sm:pt-36 lg:min-h-[min(100svh,860px)] lg:grid-cols-[1.05fr_1fr] lg:gap-10">
         <div>
           <h1 className="rise font-display text-[clamp(3.2rem,8.4vw,6.4rem)] font-bold leading-[0.92] tracking-[-0.035em]" style={delay(0)}>
             {profile.name.split(" ").map((part) => (
@@ -43,6 +44,7 @@ export function Home() {
           </div>
         </div>
         <HeroShots projects={featured} />
+        <Lamp className="right-0 w-[74px] sm:right-6 sm:w-[96px] lg:left-[52.5%] lg:right-auto lg:w-[108px]" />
       </section>
 
       <section id="work" aria-labelledby="work-h" className="pb-28">
@@ -99,7 +101,7 @@ function HeroShots({ projects }: { projects: Project[] }) {
 function CaseStudyRow({ p, flip }: { p: Project; flip: boolean }) {
   const c = caseStudies[p.slug];
   return (
-    <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+    <article className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-2 lg:gap-14">
       <Link to={`/projects/${p.slug}`} tabIndex={-1} aria-hidden className={`hero-shot block ${flip ? "lg:order-2" : ""}`}>
         <Screenshot src={c.image!} title={p.title} host={p.liveUrl ? hostOf(p.liveUrl) : undefined} />
       </Link>

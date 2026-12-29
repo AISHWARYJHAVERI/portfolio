@@ -83,7 +83,7 @@ export function StatusPage() {
 
       <section aria-labelledby="sites-h" className="mt-14">
         <h2 id="sites-h" className="mb-5 font-display text-2xl font-semibold tracking-tight">Live sites</h2>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           {live.map((p) => (
             <li key={p.slug} className={`glass rounded-panel p-6 ${p.status.state === "down" ? "ring-1 ring-alarm/60" : ""}`}>
               <div className="flex items-start justify-between gap-4">
