@@ -31,11 +31,13 @@ const isLocal = (req: IncomingMessage) => /^(127\.|::1$|::ffff:127\.)/.test(req.
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** Sets the page title and description in a copy of index.html. */
+/** Sets the page title and description, for the browser and for link previews, in a copy of index.html. */
 function withMeta(html: string, title: string, description: string) {
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(description)}$2`);
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(description)}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeHtml(title)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escapeHtml(description)}$2`);
 }
 
 export function portfolio(): Plugin {
@@ -50,6 +52,8 @@ export function portfolio(): Plugin {
     // Theme, title and description come from src/content/profile.ts.
     transformIndexHtml(html) {
       return withMeta(html, `${profile.name} · ${profile.title}`, profile.intro)
+        // Chat apps ignore relative image addresses.
+        .replace('content="/og.jpg"', `content="${profile.siteUrl}/og.jpg"`)
         .replace('data-theme="desert"', `data-theme="${profile.theme}"`)
         .replace(/(<meta name="theme-color" content=")[^"]*(")/, `$1${profile.theme === "desert" ? "#e9d2b0" : "#08131c"}$2`);
     },
