@@ -1,65 +1,63 @@
 /**
- * Publishes dist/ to https://<your-name>.runs-on.dev: `npm run deploy`
- * (which builds first).
+ * Publishes dist/ to GitHub Pages: `npm run deploy` (which builds first).
  *
- * Needs a deploy token from https://runs-on.dev/manage ("Deploy token" card),
- * in RUNS_ON_TOKEN or in .env.local as RUNS_ON_TOKEN=... (never committed).
+ * The built files go to the gh-pages branch as one new commit. Your current
+ * branch, staged changes and working files are not touched. GitHub serves that
+ * branch at the address in DOMAIN, whose runs-on.dev record is a CNAME to
+ * aishwaryjhaveri.github.io.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { zipSync } from "fflate";
 
+const DOMAIN = "aishwaryjhaveri-portfolio.runs-on.dev";
+const BRANCH = "gh-pages";
 const DIST = path.resolve("dist");
-const API = "https://runs-on.dev/api/sites/deploy";
-// Limits from runs-on.dev's API docs.
-const MAX_ZIP = 10 * 1024 * 1024;
-const MAX_FILES = 500;
 
-function token(): string | null {
-  if (process.env.RUNS_ON_TOKEN) return process.env.RUNS_ON_TOKEN.trim();
-  if (!existsSync(".env.local")) return null;
-  const m = readFileSync(".env.local", "utf8").match(/^RUNS_ON_TOKEN=(.+)$/m);
-  return m?.[1].trim().replace(/^["']|["']$/g, "") || null;
-}
-
-function fail(priority: "HIGH" | "MEDIUM", what: string, fix: string): never {
-  console.error(`\n[${priority} priority] Deploy failed: ${what}\n  How to fix: ${fix}\n`);
+function fail(priority: "HIGH" | "MEDIUM", category: string, what: string, fix: string): never {
+  console.error(`\n[${priority} priority] [${category}] Deploy failed: ${what}\n  How to fix: ${fix}\n`);
   process.exit(1);
 }
 
-function walk(dir: string, out: Record<string, Uint8Array> = {}): Record<string, Uint8Array> {
-  for (const name of readdirSync(dir)) {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else out[path.relative(DIST, full).split(path.sep).join("/")] = readFileSync(full);
+if (!existsSync(path.join(DIST, "index.html"))) {
+  fail("HIGH", "Build", "dist/index.html is missing", "Run `npm run build` and check it finishes without errors.");
+}
+
+// GitHub Pages reads the custom domain from CNAME; .nojekyll serves the files exactly as built.
+writeFileSync(path.join(DIST, "CNAME"), `${DOMAIN}\n`);
+writeFileSync(path.join(DIST, ".nojekyll"), "");
+
+// A separate index, so the files staged in this checkout stay as they are.
+const temp = mkdtempSync(path.join(tmpdir(), "portfolio-deploy-"));
+const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, "index") };
+const git = (...args: string[]) => execFileSync("git", args, { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+let step = "reading the gh-pages branch";
+try {
+  const exists = git("ls-remote", "--heads", "origin", BRANCH) !== "";
+  let parent: string | null = null;
+  if (exists) {
+    git("fetch", "--quiet", "origin", BRANCH);
+    parent = git("rev-parse", "FETCH_HEAD");
   }
-  return out;
+
+  step = "packing dist/";
+  git("-c", "core.autocrlf=false", `--work-tree=${DIST}`, "add", "--all", "--force", ".");
+  const tree = git("write-tree");
+
+  if (parent && git("rev-parse", `${parent}^{tree}`) === tree) {
+    console.log("Nothing changed since the last deploy.");
+  } else {
+    const source = git("rev-parse", "--short", "HEAD");
+    const commit = git("commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", `Deploy site (built from ${source})`);
+    step = "pushing to GitHub";
+    git("push", "--quiet", "origin", `${commit}:refs/heads/${BRANCH}`);
+    console.log(`Pushed ${commit.slice(0, 7)} to ${BRANCH}. GitHub usually publishes it within a few minutes: https://${DOMAIN}`);
+  }
+} catch (err) {
+  const detail = String((err as { stderr?: string }).stderr || (err as Error).message).trim();
+  rmSync(temp, { recursive: true, force: true });
+  fail("HIGH", "GitHub", `${step}: ${detail}`, "Check your internet connection and `gh auth status`, then run `npm run deploy` again.");
 }
-
-const t = token();
-if (!t) fail("HIGH", "no deploy token", "Sign in at https://runs-on.dev/manage, mint a deploy token, then add RUNS_ON_TOKEN=<token> to .env.local and run `npm run deploy` again.");
-if (!existsSync(path.join(DIST, "index.html"))) fail("HIGH", "dist/index.html is missing", "Run `npm run build` and check it finishes without errors.");
-
-const files = walk(DIST);
-const count = Object.keys(files).length;
-if (count > MAX_FILES) fail("HIGH", `${count} files, the limit is ${MAX_FILES}`, "Remove unused files from public/.");
-const zip = zipSync(files, { level: 9 });
-if (zip.length > MAX_ZIP) fail("HIGH", `zip is ${(zip.length / 1048576).toFixed(1)} MB, the limit is 10 MB`, "Shrink large files in public/ (images, the resume PDF).");
-console.log(`Uploading ${count} files (${(zip.length / 1024).toFixed(0)} KB zipped)…`);
-
-const form = new FormData();
-form.append("site", new Blob([zip], { type: "application/zip" }), "site.zip");
-const res = await fetch(API, { method: "POST", headers: { Authorization: `Bearer ${t}` }, body: form });
-const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-
-if (!res.ok) {
-  const code = String(body.error ?? res.status);
-  const fixes: Record<number, string> = {
-    401: "The token is missing, wrong or expired (they last 30 days). Mint a new one at https://runs-on.dev/manage.",
-    403: "The token doesn't cover a name. Claim your name at https://runs-on.dev first, then mint the token again.",
-    413: "The site is over 10 MB zipped. Shrink files in public/.",
-    429: `Rate limited. Wait ${res.headers.get("retry-after") ?? "a minute"} seconds and run it again.`,
-  };
-  fail(res.status >= 500 ? "MEDIUM" : "HIGH", `${res.status} ${code}${body.detail ? `: ${body.detail}` : ""}`, fixes[res.status] ?? "Run it again in a minute; if it keeps failing, check https://runs-on.dev for an outage.");
-}
-console.log("Deployed:", JSON.stringify(body, null, 2));
+rmSync(temp, { recursive: true, force: true });

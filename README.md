@@ -1,6 +1,6 @@
 # Aishwary Jhaveri: portfolio
 
-A portfolio that builds itself from GitHub and checks every live project. Live at **https://aishwary-jhaveri.runs-on.dev**.
+A portfolio that builds itself from GitHub and checks every live project. Live at **https://aishwaryjhaveri-portfolio.runs-on.dev**.
 
 - **Projects come from GitHub.** A sync reads every repository: description, live URL, languages, commit count and recent commits, README, and the tech stack detected from each `package.json` (root, `server/`, `functions/`, …). It also reads the contribution calendar.
 - **Live sites are checked from the visitor's browser.** When someone opens the page, their browser requests each live project and shows whether it answered and how fast. The uptime history comes from the sync's own checks.
@@ -33,13 +33,16 @@ GitHub access: the sync uses `GITHUB_TOKEN` if it's set (copy `.env.example` to 
 
 While `npm run dev` runs, GitHub re-syncs every 6 hours and sites are checked every 10 minutes.
 
-## Deploy to runs-on.dev
+## Deploy
 
-1. Sign in with GitHub at https://runs-on.dev and claim your name.
-2. Mint a deploy token at https://runs-on.dev/manage and add `RUNS_ON_TOKEN=<token>` to `.env.local`. Tokens last 30 days.
-3. Run `npm run sync` for fresh data, then `npm run deploy`. It builds, zips `dist/` and uploads it.
+GitHub Pages hosts the site and runs-on.dev supplies the address.
 
-runs-on.dev keeps the last 5 deployments, so a bad deploy can be rolled back.
+1. Run `npm run sync` for fresh data.
+2. Run `npm run deploy`. It builds the site and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves.
+
+The address is set in two places: `DOMAIN` in `scripts/deploy.mts` (written to the `CNAME` file), and the CNAME record at https://runs-on.dev/manage, which points to `aishwaryjhaveri.github.io`.
+
+To undo a bad deploy, revert its commit on the `gh-pages` branch.
 
 ## Editing content
 
@@ -53,7 +56,7 @@ runs-on.dev keeps the last 5 deployments, so a bad deploy can be rolled back.
 
 Two themes are built in. **desert** (the default) uses desert sand for about 60% of the page, olive drab for about 30% and signal yellow for about 10%. **harbor** is the original dark slate theme, kept as a fallback.
 
-The resume button appears when `public/resume.pdf` exists at build time. The file is git-ignored, so it is published on the live site but not in this repository.
+The resume button appears when `public/resume.pdf` exists at build time. The file is git-ignored on `main`, but deploying publishes it on the live site and in the public `gh-pages` branch.
 
 ## Scripts
 
@@ -62,5 +65,5 @@ The resume button appears when `public/resume.pdf` exists at build time. The fil
 | `npm run dev` | Dev server and dev API on port 4783 |
 | `npm run sync` | Sync GitHub and check sites once, printing any open issues |
 | `npm run build` / `npm run preview` | Static build in `dist/`, and a preview of it on port 4783 |
-| `npm run deploy` | Build and upload to runs-on.dev |
+| `npm run deploy` | Build and publish to GitHub Pages |
 | `npm run typecheck` / `npm run lint` | Type and lint checks |
