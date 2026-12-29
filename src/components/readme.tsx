@@ -14,6 +14,9 @@ export function Readme({ markdown, repo }: { markdown: string; repo: string }) {
   const rawBase = `https://raw.githubusercontent.com/${profile.githubUser}/${repo}/HEAD/`;
   const blobBase = `https://github.com/${profile.githubUser}/${repo}/blob/HEAD/`;
 
+  // Mermaid diagrams would show as raw code here, and <source> addresses are relative to the repo.
+  const content = markdown.replace(/^```mermaid\r?\n[\s\S]*?^```[ \t]*$/gm, "").replace(/[ \t]*<source\b[^>]*>[ \t]*\r?\n?/gi, "");
+
   return (
     <div className="prose-readme">
       <ReactMarkdown
@@ -34,7 +37,7 @@ export function Readme({ markdown, repo }: { markdown: string; repo: string }) {
           img: ({ src, alt, width, height }) => <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} width={width} height={height} loading="lazy" />,
         }}
       >
-        {markdown}
+        {content}
       </ReactMarkdown>
     </div>
   );
