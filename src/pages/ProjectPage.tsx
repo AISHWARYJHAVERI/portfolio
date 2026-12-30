@@ -30,7 +30,7 @@ export function ProjectPage() {
         <p className="mt-5 max-w-[46ch] text-[20px] leading-snug text-body">{p.tagline}</p>
         <div className="mt-7 flex flex-wrap gap-2.5">
           {p.liveUrl && <ButtonLink href={p.liveUrl} primary>Try it live</ButtonLink>}
-          {p.repoUrl && <ButtonLink href={p.repoUrl}>View the code</ButtonLink>}
+          {p.repoUrl && p.slug !== "ellynt-ai-qc-check" && <ButtonLink href={p.repoUrl}>View the code</ButtonLink>}
         </div>
       </header>
 
@@ -84,7 +84,7 @@ export function ProjectPage() {
         </aside>
       </div>
 
-      {p.readme && (
+      {p.readme && p.slug !== "ellynt-ai-qc-check" && (
         <details key={p.slug} className="mt-14" onToggle={(e) => e.currentTarget.open && setNotes(p.slug)}>
           <summary className="w-fit cursor-pointer rounded-full text-[15.5px] font-medium text-accent-text">Technical notes</summary>
           <div className="glass mt-5 rounded-panel p-6 sm:p-9">
