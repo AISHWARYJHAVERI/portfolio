@@ -1,12 +1,12 @@
 /**
- * Work history, education and awards.
- * Newest role first. Ellynt AI responsibilities are omitted until approved for public disclosure.
+ * Work history, education and awards, taken from the resume.
+ * GitHub can't supply these, so they live here. Newest role first.
  */
 export type Role = {
   title: string;
   company: string;
   location: string;
-  start: string; // YYYY-MM
+  start: string; // "2026-02"
   end: string | null; // null = current
   points: string[];
   skills: string[];
@@ -15,10 +15,11 @@ export type Role = {
 export const roles: Role[] = [
   {
     title: "Junior AI Engineer",
-    company: "Ellynt AI Pvt. Ltd.",
+    company: "Ellynt AI",
     location: "Ahmedabad, Gujarat",
-    start: "2026-10", // joined 1 October 2026
+    start: "2026-10", // joined 1 October
     end: null,
+    // Company work is confidential, so add only what Ellynt AI agrees can be public.
     points: [],
     skills: [],
   },
@@ -27,7 +28,7 @@ export const roles: Role[] = [
     company: "ModelsLab",
     location: "Gandhinagar, Gujarat",
     start: "2026-02",
-    end: "2026-10", // last working day: 3 October 2026
+    end: "2026-10", // left 3 October
     points: [
       "Worked with the development and research teams on AI and machine learning projects for real-world applications",
       "Built, evaluated and deployed machine learning workflows for computer vision and generative AI",
