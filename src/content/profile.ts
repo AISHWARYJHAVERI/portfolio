@@ -8,10 +8,10 @@ export const profile = {
   /** "desert": sand, olive drab and signal yellow. "harbor": the original dark slate, kept as a fallback. */
   theme: "desert" as Theme,
   name: "Aishwary Jhaveri",
-  title: "Junior AI Engineer | AI/ML Developer",
+  title: "AI/ML & Full-Stack Developer",
   githubUser: "AISHWARYJHAVERI",
   intro:
-    "I'm a Junior AI Engineer focused on building practical AI/ML systems and full-stack applications. My work spans computer vision, generative AI, predictive modelling and product development, alongside projects in web platforms, automation and data-driven tools.",
+    "I design, build and launch AI-powered products: an app that prices anything from a photo, inspection software for a factory floor, a workspace that runs whole events. You can open and try most of them yourself.",
   /** The live address, with no slash at the end. Link previews need it. */
   siteUrl: "https://aishwaryjhaveri-portfolio.runs-on.dev",
   location: "India",
