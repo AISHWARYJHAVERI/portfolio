@@ -8,6 +8,8 @@ export type Role = {
   location: string;
   start: string; // "2026-02"
   end: string | null; // null = current
+  /** Exact length from the certificate or letter, when counting whole months would overstate it. */
+  length?: string;
   points: string[];
   skills: string[];
 };
@@ -37,11 +39,12 @@ export const roles: Role[] = [
     skills: ["Computer Vision", "Generative AI", "Model Deployment", "REST APIs"],
   },
   {
-    title: "Data Science Intern",
+    title: "Data Science & Analytics Intern",
     company: "Zidio Development",
     location: "Bengaluru, Karnataka",
     start: "2025-06",
     end: "2025-09",
+    length: "3 mo",
     points: [
       "Built data ingestion and preprocessing workflows with Pandas and NumPy",
       "Trained predictive classification models in scikit-learn with cross-validation and feature scaling",
@@ -55,11 +58,57 @@ export const roles: Role[] = [
     location: "Ahmedabad, Gujarat",
     start: "2025-05",
     end: "2025-06",
+    length: "15 days",
     points: [
       "Built full-stack web modules with ASP.NET Core Web APIs and Angular clients",
       "Designed SQL Server schemas, wrote relational queries and integrated authenticated REST endpoints",
     ],
     skills: ["ASP.NET Core", "Angular", "C#", "SQL Server"],
+  },
+];
+
+export type ShortInternship = {
+  title: string;
+  company: string;
+  when: string;
+  /** What was done, taken from the task files. Left out when there is nothing to back it up. */
+  detail?: string;
+  /** True only when there is a completion certificate, not just an offer letter. */
+  certificate?: boolean;
+};
+
+/** Short training internships. Dates come from the certificates and offer letters. Newest first. */
+export const shortInternships: ShortInternship[] = [
+  { title: "Data Associate, Data Science & ML", company: "Infotact Solutions", when: "Aug to Oct 2025" },
+  { title: "Machine Learning Intern", company: "Coding Samurai", when: "Jul to Aug 2025" },
+  { title: "Machine Learning Intern", company: "Codveda Technologies", when: "Jul 2025" },
+  {
+    title: "Power BI Intern",
+    company: "Cognifyz Technologies",
+    when: "Jun to Jul 2025",
+    detail: "Built Power BI dashboards from survey data on how people save and invest.",
+    certificate: true,
+  },
+  {
+    title: "Data Analysis Intern",
+    company: "SaiKet Systems",
+    when: "Jun to Jul 2025",
+    detail: "Cleaned telecom customer data, charted why customers leave and trained a scikit-learn model to predict it.",
+  },
+  { title: "Python Programming Intern", company: "Oasis Infobyte", when: "Jun 2025" },
+  {
+    title: "Data Science Intern",
+    company: "Prodigy InfoTech",
+    when: "May to Jun 2025",
+    detail: "Cleaned and charted population, Titanic and tweet sentiment data in Python.",
+    certificate: true,
+  },
+  {
+    title: "Data Science & Machine Learning Intern",
+    company: "BrainyBeam Info-Tech",
+    when: "May to Jun 2025",
+    detail: "Scaled sales data with scikit-learn, flattened nested JSON with Pandas and built custom Matplotlib charts.",
+    certificate: true,
   },
 ];
 
