@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ContactLinks } from "@/components/contact-links";
 import { ButtonLink } from "@/components/bits";
 import { ExperienceSection } from "@/components/experience";
+import { InternshipsSection } from "@/components/internships";
 import { Lamp } from "@/components/lamp";
 import { ProjectIndex } from "@/components/project-index";
 import { Screenshot } from "@/components/screenshot";
@@ -63,6 +64,7 @@ export function Home() {
       </section>
 
       <ExperienceSection now={now} />
+      <InternshipsSection />
       <SkillsSection projects={projects} />
 
       <section id="contact" aria-labelledby="contact-h" className="glass surface-olive rounded-panel px-6 py-12 sm:px-12 sm:py-16">

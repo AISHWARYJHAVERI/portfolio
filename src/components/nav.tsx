@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { Activity, BriefcaseBusiness, House, LayoutGrid, Mail, Moon, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { Activity, BriefcaseBusiness, GraduationCap, House, LayoutGrid, Mail, Moon, Sparkles, Sun, type LucideIcon } from "lucide-react";
 import { profile } from "@/content/profile";
 import { toggleNight, useNight } from "@/lib/night";
 
-const links: { href: string; label: string; section: string | null; icon: LucideIcon; small?: boolean }[] = [
+const links: { href: string; label: string; section: string | null; icon: LucideIcon; small?: boolean; wide?: boolean }[] = [
   { href: "/", label: "Home", section: "top", icon: House },
   { href: "/#work", label: "Work", section: "work", icon: LayoutGrid, small: true },
   { href: "/#experience", label: "Experience", section: "experience", icon: BriefcaseBusiness },
+  { href: "/#internships", label: "Internships", section: "internships", icon: GraduationCap, wide: true },
   { href: "/#skills", label: "Skills", section: "skills", icon: Sparkles, small: true },
   { href: "/#contact", label: "Contact", section: "contact", icon: Mail },
   { href: "/status", label: "Status", section: null, icon: Activity },
@@ -98,7 +99,7 @@ export function Nav() {
           </Link>
           <ul className="flex items-center gap-0.5 text-[14px]">
             {links.slice(1).map((l) => (
-              <li key={l.href} className={l.small ? undefined : "hidden sm:block"}>
+              <li key={l.href} className={l.small ? undefined : l.wide ? "hidden lg:block" : "hidden sm:block"}>
                 <Link to={l.href} className="block whitespace-nowrap rounded-full px-2.5 py-1.5 text-mist transition-colors hover:bg-veil/10 hover:text-ink sm:px-3">
                   {l.label}
                 </Link>

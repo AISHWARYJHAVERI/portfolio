@@ -1,4 +1,4 @@
-import { awards, education, offGithubProjects, roles, shortInternships, type Role } from "@/content/experience";
+import { awards, education, offGithubProjects, roles, type Role } from "@/content/experience";
 import { StackList } from "./bits";
 
 const month = (ym: string) =>
@@ -94,28 +94,6 @@ export function ExperienceSection({ now }: { now: number }) {
           ))}
         </div>
       </div>
-
-      <section aria-labelledby="short-h" className="glass mt-5 rounded-panel p-6 sm:p-9">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 id="short-h" className="font-display text-[1.35rem] font-semibold leading-tight tracking-tight">Short internships</h3>
-          <p className="text-[13.5px] text-fog">Training programmes in 2025, some taken side by side</p>
-        </div>
-        <ul className="mt-6 grid gap-x-10 md:grid-cols-2">
-          {shortInternships.map((s) => (
-            <li key={s.company} className="border-t border-veil/15 py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                <h4 className="text-[15.5px] font-semibold text-ink">{s.title}</h4>
-                <p className="tabular text-[13px] text-mist">{s.when}</p>
-              </div>
-              <p className="mt-0.5 text-[14.5px] font-medium text-accent-text">
-                {s.company}
-                {s.certificate && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 align-middle text-[11.5px] font-semibold text-on-accent">Certificate</span>}
-              </p>
-              {s.detail && <p className="mt-1.5 text-[14.5px] leading-relaxed text-body">{s.detail}</p>}
-            </li>
-          ))}
-        </ul>
-      </section>
     </section>
   );
 }

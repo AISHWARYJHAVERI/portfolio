@@ -68,46 +68,75 @@ export const roles: Role[] = [
 ];
 
 export type ShortInternship = {
+  field: string;
   title: string;
   company: string;
   when: string;
-  /** What was done, taken from the task files. Left out when there is nothing to back it up. */
-  detail?: string;
+  /** One line on the field. Name specific work only when there are task files to back it up. */
+  detail: string;
   /** True only when there is a completion certificate, not just an offer letter. */
   certificate?: boolean;
 };
 
 /** Short training internships. Dates come from the certificates and offer letters. Newest first. */
 export const shortInternships: ShortInternship[] = [
-  { title: "Data Associate, Data Science & ML", company: "Infotact Solutions", when: "Aug to Oct 2025" },
-  { title: "Machine Learning Intern", company: "Coding Samurai", when: "Jul to Aug 2025" },
-  { title: "Machine Learning Intern", company: "Codveda Technologies", when: "Jul 2025" },
   {
+    field: "Data science and machine learning",
+    title: "Data Associate",
+    company: "Infotact Solutions",
+    when: "Aug to Oct 2025",
+    detail: "Worked remotely in data science and machine learning: preparing data, exploring it and building models.",
+  },
+  {
+    field: "Machine learning",
+    title: "Machine Learning Intern",
+    company: "Coding Samurai",
+    when: "Jul to Aug 2025",
+    detail: "Worked in machine learning on hands-on projects during a four-week programme.",
+  },
+  {
+    field: "Machine learning",
+    title: "Machine Learning Intern",
+    company: "Codveda Technologies",
+    when: "Jul 2025",
+    detail: "Worked in machine learning, covering data analysis, model development and tuning.",
+  },
+  {
+    field: "Business intelligence",
     title: "Power BI Intern",
     company: "Cognifyz Technologies",
     when: "Jun to Jul 2025",
-    detail: "Built Power BI dashboards from survey data on how people save and invest.",
+    detail: "Worked in data visualisation, building Power BI dashboards from survey data on how people save and invest.",
     certificate: true,
   },
   {
+    field: "Data analysis",
     title: "Data Analysis Intern",
     company: "SaiKet Systems",
     when: "Jun to Jul 2025",
-    detail: "Cleaned telecom customer data, charted why customers leave and trained a scikit-learn model to predict it.",
+    detail: "Worked in customer analytics: cleaned telecom data, charted why customers leave and trained a scikit-learn model to predict it.",
   },
-  { title: "Python Programming Intern", company: "Oasis Infobyte", when: "Jun 2025" },
   {
+    field: "Python programming",
+    title: "Python Programming Intern",
+    company: "Oasis Infobyte",
+    when: "Jun 2025",
+    detail: "Worked in Python programming, learning through hands-on tasks in a one-month programme.",
+  },
+  {
+    field: "Data science",
     title: "Data Science Intern",
     company: "Prodigy InfoTech",
     when: "May to Jun 2025",
-    detail: "Cleaned and charted population, Titanic and tweet sentiment data in Python.",
+    detail: "Worked in data science, cleaning and charting population, Titanic and tweet sentiment data in Python.",
     certificate: true,
   },
   {
-    title: "Data Science & Machine Learning Intern",
+    field: "Data science and machine learning",
+    title: "Data Science & ML Intern",
     company: "BrainyBeam Info-Tech",
     when: "May to Jun 2025",
-    detail: "Scaled sales data with scikit-learn, flattened nested JSON with Pandas and built custom Matplotlib charts.",
+    detail: "Worked in data preparation and charting: scaled sales data with scikit-learn, flattened nested JSON with Pandas and built Matplotlib charts.",
     certificate: true,
   },
 ];

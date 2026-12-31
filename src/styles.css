@@ -647,7 +647,7 @@ body {
 }
 @media (min-width: 1024px) {
   .site-nav[data-compact="true"] {
-    height: 316px;
+    height: 360px;
   }
   .site-nav[data-compact="true"]:hover,
   .site-nav[data-compact="true"]:has(:focus-visible) {
@@ -663,7 +663,7 @@ body {
 @media (max-width: 1023.98px) {
   .site-nav[data-compact="true"][data-open="true"] {
     width: 208px;
-    height: 368px;
+    height: 412px;
     transition:
       width 0.3s cubic-bezier(0.32, 0.72, 0, 1),
       height 0.35s cubic-bezier(0.32, 0.72, 0, 1);
